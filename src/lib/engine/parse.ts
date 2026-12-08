@@ -1,5 +1,6 @@
 import type { CachedCard } from "../types";
 import { powerOffBattlefield } from "../rules/apply";
+import { applyTags } from "./tags";
 
 export type Signals = {
   produces: Set<string>;
@@ -688,6 +689,8 @@ export function parseCard(card: CachedCard): Signals {
       if (fast) produces.add("mana.fast");
     }
   }
+
+  applyTags(card.tags, { produces, consumes, implicit, roles });
 
   return { produces, implicit, consumes, types, keywords, roles, tribes };
 }

@@ -17,6 +17,8 @@ export type SigCard = {
   i: string[];
   r: string[];
   ty: string[];
+  /** Scryfall Tagger oracle tags (merged in by scripts/index-signals.ts). */
+  tg?: string[];
 };
 
 export type Line = {
@@ -30,4 +32,6 @@ export type Catalog = {
   byName: Map<string, SigCard>;
   rulings: Map<string, string[]>;
   lines: Line[];
+  /** Tagger tags by lowercased card name, for cards in the pasted deck. */
+  tags: Map<string, string[]>;
 };

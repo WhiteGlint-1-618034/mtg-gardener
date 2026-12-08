@@ -132,3 +132,21 @@ describe("deck level: secondary uses earn credit", () => {
     assert.ok(row.factors.some((f) => f.includes("protection")));
   });
 });
+
+describe("Scryfall Tagger tags add uses the regex can't see", () => {
+  it("a protection tag adds the protection role to an otherwise blank card", () => {
+    const blank = {
+      ...fixtureCard("Swords to Plowshares"),
+      name: "Blank Test",
+      oracleText: "",
+      typeLine: "Instant",
+    };
+    assert.ok(!parseCard(blank).roles.has("protection"));
+    assert.ok(parseCard({ ...blank, tags: ["gives-indestructible"] }).roles.has("protection"));
+  });
+  it("unknown tags are ignored", () => {
+    const before = parseCard(fixtureCard("Sol Ring"));
+    const after = parseCard({ ...fixtureCard("Sol Ring"), tags: ["not-a-real-tag"] });
+    assert.deepEqual([...after.roles].sort(), [...before.roles].sort());
+  });
+});

@@ -144,6 +144,7 @@ describe("judge", () => {
       ],
       byName: new Map(),
       rulings: new Map(),
+      tags: new Map(),
       lines: [],
     };
     for (const c of catalog.cards) catalog.byName.set(c.n.toLowerCase(), c);
@@ -204,6 +205,7 @@ describe("judge", () => {
       cards: [],
       byName: new Map(),
       rulings: new Map(),
+      tags: new Map(),
       lines: [{ cards: ["Blank Left", "Blank Right"], produces: ["Infinite flying geese"] }],
     };
     const cut = new Set(judgeDeck(deck, catalog).trim.map((t) => t.name));
@@ -293,6 +295,7 @@ describe("judge", () => {
       ],
       byName: new Map(),
       rulings: new Map(),
+      tags: new Map(),
       lines: [],
     };
     for (const c of catalog.cards) catalog.byName.set(c.n.toLowerCase(), c);
@@ -361,6 +364,7 @@ describe("judge", () => {
       ],
       byName: new Map(),
       rulings: new Map(),
+      tags: new Map(),
       lines: [],
     };
     catalog.byName.set("archway commons", catalog.cards[0]!);
@@ -449,7 +453,7 @@ describe("judge", () => {
       ci: ["U"],
       p: ["spell.cast"],
     });
-    const catalog: Catalog = { cards: [replacement], byName: new Map([["better bird", replacement]]), rulings: new Map(), lines: [] };
+    const catalog: Catalog = { cards: [replacement], byName: new Map([["better bird", replacement]]), rulings: new Map(), lines: [], tags: new Map() };
     const exact = deckOf(
       [
         { card: commander, zone: "commander" },

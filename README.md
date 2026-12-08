@@ -27,6 +27,15 @@ Node 22+ is required (tests rely on `--experimental-strip-types`).
 
 Decks and settings live in the browser (zustand + localStorage). There is no server-side storage.
 
+## Deploying
+
+The live app is <https://mtg-gardener.grok.me/>, published from Grok's App Builder. **Pushing
+to `main` does not update it.** The flow is:
+
+1. Changes land on `main` in this repo.
+2. Pull them into the Grok App Builder workspace.
+3. Publish from Grok.
+
 ## How a deck gets read
 
 ```

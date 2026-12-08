@@ -363,7 +363,10 @@ export const tendDeck = createServerFn({ method: "POST" })
     try {
       const { loadCatalog } = await import("../catalog/load");
       const { judgeDeck } = await import("../catalog/judge");
-      const judgment = judgeDeck(deckFrom(data), await loadCatalog());
+      const catalog = await loadCatalog();
+      const deck = deckFrom(data);
+      for (const card of Object.values(deck.cards)) card.tags = catalog.tags.get(card.name.toLowerCase());
+      const judgment = judgeDeck(deck, catalog);
       base.trim = judgment.trim;
       base.grow = judgment.grow;
       base.lines = judgment.lines;

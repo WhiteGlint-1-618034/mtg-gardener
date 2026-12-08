@@ -20,6 +20,7 @@
     "test:app": "node --experimental-strip-types --no-warnings --import ./scripts/test/ts-resolve.mjs --test 'src/**/*.test.ts'",
     "test:engine": "node --experimental-strip-types --no-warnings --import ./scripts/test/ts-resolve.mjs --test 'src/lib/engine/*.test.ts'",
     "test:golden:update": "UPDATE_GOLDEN=1 node --experimental-strip-types --no-warnings --import ./scripts/test/ts-resolve.mjs --test src/lib/engine/golden.test.ts",
+    "catalog:tags": "node --experimental-strip-types --no-warnings --import ./scripts/test/ts-resolve.mjs scripts/ingest-tags.ts",
     "catalog:signals": "node --experimental-strip-types --no-warnings --import ./scripts/test/ts-resolve.mjs scripts/index-signals.ts",
     "test:scripts": "node --test scripts/brand-check.test.mjs scripts/browser-smoke-verdict.test.mjs scripts/check-auth-invariant.test.mjs scripts/migration-plan.test.mjs scripts/preview.test.mjs scripts/sign-out-plan.test.mjs scripts/with-app-env.test.mjs scripts/write-atomic.test.mjs",
     "test:grok-pwa": "node --test scripts/grok-pwa-plugin.test.mjs",

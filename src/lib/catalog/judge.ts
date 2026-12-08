@@ -42,6 +42,7 @@ function asCached(card: SigCard): CachedCard {
     imageBack: null,
     releasedAt: card.rel,
     usd: null,
+    tags: card.tg,
   };
 }
 

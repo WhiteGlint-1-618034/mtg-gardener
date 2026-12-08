@@ -112,6 +112,8 @@ export type CachedCard = {
   imageBack: string | null;
   releasedAt: string | null;
   usd: number | null;
+  /** Scryfall Tagger oracle tags, when the catalog has them (see engine/tags.ts). */
+  tags?: string[];
 };
 
 export type DeckEntry = {
