@@ -40,7 +40,8 @@ def ingest_cards() -> dict[str, str]:
             if legal not in ("legal", "banned"):
                 continue
             text = oracle_text(card)
-            if not text and "Land" not in (card.get("type_line") or ""):
+            # Vanilla creatures (Yargle and Multani) have no text but are real cards.
+            if not text and "Land" not in (card.get("type_line") or "") and "Creature" not in (card.get("type_line") or ""):
                 continue
             rec = {
                 "id": card.get("oracle_id"),

@@ -69,9 +69,12 @@ export function colorIdentityOf(
   cards: Record<string, CachedCard>,
   entries: DeckEntry[],
 ): string[] {
-  if (commanderName) {
-    const c = lookup(cards, commanderName);
-    if (c) return c.colorIdentity;
+  const order = ["W", "U", "B", "R", "G"];
+  // Partners / Friends forever / Background: identity is the union of every commander.
+  const commanders = commanderCardsOf(commanderName, cards, entries);
+  if (commanders.length) {
+    const set = new Set(commanders.flatMap((c) => c.colorIdentity));
+    return order.filter((c) => set.has(c));
   }
   const set = new Set<string>();
   for (const e of entries) {
@@ -79,8 +82,26 @@ export function colorIdentityOf(
     const card = lookup(cards, e.name);
     for (const col of card?.colorIdentity ?? []) set.add(col);
   }
-  const order = ["W", "U", "B", "R", "G"];
   return order.filter((c) => set.has(c));
+}
+
+/** Every commander of the deck: the named one plus anything else in the commander zone (partners). */
+export function commanderCardsOf(
+  commanderName: string | null,
+  cards: Record<string, CachedCard>,
+  entries: DeckEntry[],
+): CachedCard[] {
+  const out: CachedCard[] = [];
+  const seen = new Set<string>();
+  const push = (name: string | null | undefined) => {
+    const c = name ? lookup(cards, name) : undefined;
+    if (!c || seen.has(c.name.toLowerCase())) return;
+    seen.add(c.name.toLowerCase());
+    out.push(c);
+  };
+  push(commanderName);
+  for (const e of entries) if (e.zone === "commander") push(e.name);
+  return out;
 }
 
 export function detectCommander(entries: DeckEntry[], cards: Record<string, CachedCard>): string | null {

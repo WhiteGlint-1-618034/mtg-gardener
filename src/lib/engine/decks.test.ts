@@ -182,6 +182,27 @@ describe("card reads", () => {
     assert.ok(read("Thousand-Year Elixir").produces.has("haste.grant"));
     assert.ok(read("Lightning Greaves").produces.has("haste.grant"));
   });
+  it("Ball Lightning and Rite of the Raging Storm make a creature die every turn (Kresh food)", () => {
+    assert.ok(read("Ball Lightning").produces.has("creature.die"));
+    assert.ok(read("Rite of the Raging Storm").produces.has("creature.die"));
+  });
+  it("fight spells are creature removal that makes a creature die", () => {
+    for (const name of ["Prizefight", "Ulvenwald Tracker"]) {
+      const s = read(name);
+      assert.ok(s.roles.has("interaction"), `${name} is interaction`);
+      assert.ok(s.produces.has("creature.die"), `${name} makes a creature die`);
+    }
+  });
+  it("The Mimeoplasm's extra counters don't make it a counter-doubler deck", () => {
+    assert.ok(!read("The Mimeoplasm").consumes.has("counter.any"));
+    assert.ok(read("Hardened Scales").consumes.has("counter.any"));
+  });
+  it("Lord of Extinction counts cards in graveyards", () => {
+    assert.ok(read("Lord of Extinction").consumes.has("graveyard.card"));
+  });
+  it("vanilla creatures are in the catalog (Yargle and Multani)", () => {
+    assert.ok(catalog.byName.has("yargle and multani"));
+  });
   it("Solemn's own ETB isn't an Impact Tremors-style payoff", () => {
     const s = read("Solemn Simulacrum");
     assert.ok(s.consumes.has("etb.self"));
@@ -200,5 +221,86 @@ describe("combo lines", () => {
     assert.ok(
       !j.lines.some((l) => l.cards.includes("Karmic Guide") || l.cards.includes("Reveillark")),
     );
+  });
+});
+
+/**
+ * Rares's benchmark decks. "Good" should come back with slim-to-no changes, "bad" with a few real trims,
+ * "ugly" with a lot of work and a direction.
+ */
+describe("benchmark: The Mimeoplasm (near-perfect)", () => {
+  it("cuts almost nothing and suggests almost nothing", async () => {
+    const j = await judge("mimeoplasm.txt");
+    assert.ok(j.trim.length <= 1, `trim: ${j.trim.map((t) => t.name).join(", ")}`);
+    assert.ok(j.grow.length <= 3, `grow: ${j.grow.map((g) => g.name).join(", ")}`);
+    assert.match(j.template, /nothing to add/);
+  });
+  it("keeps the self-mill payoffs and Lightning Greaves", async () => {
+    const cut = trimmed(await judge("mimeoplasm.txt"));
+    for (const name of ["Lord of Extinction", "Lightning Greaves", "Anvil of Bogardan", "Hermit Druid", "Yargle and Multani"]) {
+      assert.ok(!cut.has(name), `${name} should not be cut`);
+    }
+  });
+  it("doesn't chase counter doublers off The Mimeoplasm's own counters", async () => {
+    const grow = (await judge("mimeoplasm.txt")).grow.map((g) => g.name);
+    assert.ok(!grow.includes("Hardened Scales") && !grow.includes("Doubling Season"), grow.join(", "));
+  });
+});
+
+describe("benchmark: Kresh the Bloodbraided (needs trimming)", () => {
+  it("cuts the symmetric draw that feeds the table", async () => {
+    const cut = trimmed(await judge("kresh.txt"));
+    assert.ok(cut.has("Howling Mine"));
+    assert.ok(cut.has("Font of Mythos"));
+  });
+  it("keeps what feeds Kresh: fight spells, self-sacrificing hasters, Rite, and gear for a big Kresh", async () => {
+    const cut = trimmed(await judge("kresh.txt"));
+    for (const name of [
+      "Rite of the Raging Storm",
+      "Ball Lightning",
+      "Hellspark Elemental",
+      "Prizefight",
+      "Pit Fight",
+      "Ulvenwald Tracker",
+      "Gimli's Reckless Might",
+      "Shadowspear",
+      "Sol Ring",
+    ]) {
+      assert.ok(!cut.has(name), `${name} should not be cut`);
+    }
+  });
+  it("sees Kresh itself as the way the deck wins", async () => {
+    assert.doesNotMatch((await judge("kresh.txt")).template, /Nothing here actually ends the game/);
+  });
+  it("doesn't suggest +1/+1 counter payoffs for counters that only go on Kresh", async () => {
+    const grow = await judge("kresh.txt");
+    assert.ok(!grow.grow.some((g) => /Pays off (?:\+1\/\+1 )?counters/.test(g.reason)), grow.grow.map((g) => g.reason).join("\n"));
+  });
+});
+
+describe("benchmark: Cecily + Hargilde (a pile that needs direction)", () => {
+  it("reads both partners' colors, so white cards are legal", async () => {
+    const j = await judge("cecily.txt");
+    assert.ok(!j.trim.some((t) => t.reason.startsWith("Legality")), j.trim.map((t) => t.name).join(", "));
+  });
+  it("cuts at least enough to get back to 100, starting with cards that fight the plan", async () => {
+    const j = await judge("cecily.txt");
+    const copies = j.trim.reduce((n, t) => n + (t.copies ?? 1), 0);
+    assert.ok(copies >= 2);
+    const cut = trimmed(j);
+    assert.ok(cut.has("Charitable Levy"), "taxes Cecily's own spells");
+    assert.ok(cut.has("Howling Mine"), "draws the table cards");
+  });
+  it("names surplus lands, weakest first, and never an MDFC spell", async () => {
+    const j = await judge("cecily.txt");
+    const lands = j.trim.filter((t) => /lands against a target/.test(t.reason));
+    assert.ok(lands.length >= 2, j.trim.map((t) => t.name).join(", "));
+    assert.ok(lands.some((t) => t.name === "Temple of the False God"));
+    assert.ok(!j.trim.some((t) => t.name.startsWith("Sea Gate Restoration")));
+    assert.ok(!lands.some((t) => /Sacred Foundry|Steam Vents|Watery Grave|Volcanic Island/.test(t.name)));
+  });
+  it("doesn't suggest discard outlets to a commander that wants a full hand", async () => {
+    const grow = (await judge("cecily.txt")).grow.map((g) => g.name);
+    assert.ok(!grow.includes("Faithless Looting"), grow.join(", "));
   });
 });

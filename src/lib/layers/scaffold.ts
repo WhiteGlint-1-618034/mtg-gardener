@@ -28,13 +28,27 @@ function conflicts(row: EngineRow, read: EngineRead) {
   if (read.commander?.consumes.has("spell.cast") && /players can't cast|can't cast more than one/.test(text)) {
     return "Oracle stops the spells this commander spends";
   }
+  // Symmetric gifts: Howling Mine and Font of Mythos draw every opponent cards too.
+  // Only a deck that punishes opponents for drawing (Nekusar-style) wants that.
+  const punishesDraw = [...read.rows].some((r) => /whenever an opponent draws|whenever a player draws/.test(r.card.oracleText.toLowerCase()));
+  const wheelsIntoYard = /discard/.test(text) && [...(read.commander?.consumes ?? [])].some((e) => e.startsWith("graveyard."));
+  if (!punishesDraw && !wheelsIntoYard && /(?:each player|that player|each opponent) draws? (?:an additional|two additional|\w+ additional|a card)/.test(text) && !/you draw/.test(text)) {
+    return "Oracle draws every opponent cards too, so it helps the table as much as you";
+  }
+  // A tax on your own spells in a deck that lives on casting them (Charitable Levy under Cecily).
+  if (
+    (read.commander?.consumes.has("spell.cast") || read.commander?.consumes.has("spell.cast.noncreature")) &&
+    /^(?:noncreature |instant and sorcery |artifact |)spells cost \{\d\} more/m.test(text)
+  ) {
+    return "Oracle taxes your own spells, and this commander wants you casting them";
+  }
   return null;
 }
 
 function roleOf(row: EngineRow) {
   if (row.land) return "land"; // a fetchland "searches", but it's a land, not a ramp spell
   if (row.signals.produces.has("wipe")) return "wipe";
-  for (const role of ["draw", "ramp", "interaction", "tutor"] as const) {
+  for (const role of ["draw", "ramp", "interaction", "tutor", "protection"] as const) {
     if (row.signals.roles.has(role)) return role;
   }
   if (row.signals.produces.has("wipe")) return "wipe";
@@ -59,7 +73,10 @@ export function commanderTribe(read: EngineRead, commander?: CachedCard | null):
  * How many of a role a normal 100-card pile wants before extra copies are actually redundant.
  * Ten rocks isn't redundancy, it's a mana base. Only past these counts does "same job" mean cuttable.
  */
-const ROLE_ROOM: Record<string, number> = { ramp: 16, draw: 15, interaction: 15, tutor: 6, wipe: 4 };
+// Events so common that "pays off" them says nothing (every deck draws and makes mana).
+const WEAK_PAYOFF = new Set(["draw", "mana", "damage", "life.gain", "life.lose", "creature.attack", "permanent.enter"]);
+
+const ROLE_ROOM: Record<string, number> = { ramp: 16, draw: 15, interaction: 15, tutor: 6, wipe: 4, protection: 8 };
 
 const ROLE_LINE: Record<string, RegExp> = {
   ramp: /\badd\b|search your library for [^.]*land|lands? you control/i,
@@ -67,6 +84,7 @@ const ROLE_LINE: Record<string, RegExp> = {
   interaction: /destroy|exile|counter target|return target|damage|-\d+\/-\d+|sacrifices?/i,
   tutor: /search your library/i,
   wipe: /destroy|exile|each|all/i,
+  protection: /hexproof|shroud|indestructible|protection|phase|ward|can't be/i,
 };
 
 /** Quote the Oracle line that actually does the job, not just the first line ("Flying"). */
@@ -98,6 +116,14 @@ export function scaffoldOf(
       consumedBy.set(event, list);
     }
   }
+  const madeBy = new Map<string, string[]>();
+  for (const row of rows) {
+    for (const event of new Set([...row.signals.produces, ...row.signals.implicit])) {
+      const list = madeBy.get(event) ?? [];
+      list.push(row.card.name);
+      madeBy.set(event, list);
+    }
+  }
   // Tribal: the commander names a creature type the list is built around (Krenko counts Goblins).
   const tribe = commanderTribe(read, commander);
   const tribeWord = new RegExp(`\\b${tribe ?? "^$"}s?\\b`, "i");
@@ -106,6 +132,11 @@ export function scaffoldOf(
     const role = roleOf(row);
     if (role) roleCount.set(role, (roleCount.get(role) ?? 0) + 1);
   }
+  const shortName = (commander?.name.toLowerCase().split(/[ ,]/)[0] ?? "").replace(/[^a-z0-9]/g, "");
+  const selfGrower =
+    !!commander &&
+    !!shortName &&
+    new RegExp(`\\+1/\\+1 counters? on (?:it|itself|this creature|${shortName})\\b`).test(commander.oracleText.toLowerCase());
   const commanderLegendary = !!commander && /legendary/.test(commander.typeLine.toLowerCase()) && /creature/.test(commander.typeLine.toLowerCase());
 
   const cards: ScaffoldCard[] = rows.map((row) => {
@@ -124,15 +155,42 @@ export function scaffoldOf(
         break;
       }
     }
+    if (!edges.some((edge) => edge.with === "commander")) {
+      for (const event of row.signals.consumes) {
+        if (WEAK_PAYOFF.has(event)) continue;
+        const makers = (madeBy.get(event) ?? []).filter((name) => name !== row.card.name);
+        if (makers.length >= 6) {
+          edges.push({
+            kind: "enables",
+            with: makers[0]!,
+            note: `Pays off ${event}, which ${makers.length} cards here make. “${facts.lines[0] ?? ""}”`,
+          });
+          break;
+        }
+      }
+    }
     if (tribe && (row.signals.tribes.has(tribe) || facts.lines.some((line) => tribeWord.test(line)))) {
       edges.push({ kind: "enables", with: commander?.name ?? "tribe", note: `${tribe[0]!.toUpperCase()}${tribe.slice(1)} deck: the commander counts or rewards ${tribe}s.` });
     }
     if (facts.adds.length || row.signals.produces.has("mana.fast")) {
       edges.push({ kind: "enables", with: "deck", note: `Oracle adds mana. “${lineFor(facts, "ramp")}”` });
     }
-    if (row.signals.roles.has("tutor") || row.signals.roles.has("draw") || row.signals.roles.has("ramp") || row.signals.roles.has("interaction")) {
-      const job = ["tutor", "draw", "ramp", "interaction"].find((role) => row.signals.roles.has(role));
+    const jobs = ["tutor", "draw", "ramp", "interaction", "protection"] as const;
+    if (jobs.some((role) => row.signals.roles.has(role))) {
+      const job = jobs.find((role) => row.signals.roles.has(role));
       edges.push({ kind: "enables", with: "deck", note: `Oracle is ${job}. “${lineFor(facts, job ?? null)}”` });
+    }
+    // Kresh-style commanders that grow themselves win on commander damage: gear that pushes it through is on plan.
+    if (
+      selfGrower &&
+      /equipped creature|enchanted creature/i.test(row.card.oracleText) &&
+      /trample|flying|can't be blocked|double strike|lifelink|hexproof|indestructible|shroud/i.test(row.card.oracleText)
+    ) {
+      edges.push({
+        kind: "enables",
+        with: commander?.name ?? "commander",
+        note: `The commander grows itself and wins on commander damage. This gear pushes it through. “${facts.lines[0] ?? ""}”`,
+      });
     }
     if (facts.fear && commanderLegendary) {
       edges.push({
@@ -217,8 +275,10 @@ export function scaffoldOf(
 /** A later layer may cut this only if the Oracle read itself left it loose. */
 export function cuttableFromScaffold(edges: ScaffoldEdge[]) {
   if (edges.some((edge) => edge.kind === "line")) return false;
+  // Working against the deck beats a loose link to one other card.
+  if (edges.some((edge) => edge.kind === "conflicts")) return true;
   if (edges.some((edge) => edge.kind === "enables" && edge.with !== "deck")) return false;
-  if (edges.some((edge) => edge.kind === "conflicts" || edge.kind === "redundant")) return true;
+  if (edges.some((edge) => edge.kind === "redundant")) return true;
   return edges.every((edge) => edge.kind === "none");
 }
 export function fitNote(row: Tilted, link: number) {

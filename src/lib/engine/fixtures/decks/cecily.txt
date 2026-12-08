@@ -1,0 +1,101 @@
+// Benchmark "ugly": Rares's Cecily + Hargilde spell pile. Needs a ton of work and direction.
+Commanders
+Cecily, Haunted Mage
+Hargilde, Kindly Runechanter
+
+1 Ancient Tomb
+1 Arcane Lighthouse
+1 Badlands
+1 Blood Crypt
+1 Clifftop Retreat
+1 Command Tower
+1 Dragonskull Summit
+1 Drowned Catacomb
+1 Glacial Fortress
+1 Godless Shrine
+1 Hallowed Fountain
+2 Island
+1 Isolated Chapel
+2 Mountain
+2 Plains
+1 Plateau
+1 Raffine's Tower
+1 Raugrin Triome
+1 Reflecting Pool
+1 Reliquary Tower
+1 Sacred Foundry
+1 Savai Triome
+1 Scrubland
+1 Steam Vents
+1 Strip Mine
+1 Sulfur Falls
+2 Swamp
+1 Temple of the False God
+1 Tundra
+1 Underground Sea
+1 Vesuva
+1 Volcanic Island
+1 Watery Grave
+1 Xander's Lounge
+1 Arcane Bombardment
+1 Charitable Levy
+1 Metallurgic Summonings
+1 Ominous Seas
+1 Phyrexian Arena
+1 Rite of the Dragoncaller
+1 Thousand-Year Storm
+1 Whirlwind of Thought
+1 Arcane Signet
+1 Chromatic Lantern
+1 Commander's Sphere
+1 Crawlspace
+1 Defense Grid
+1 Forcefield
+1 Glamdring
+1 Glamdring, Foe-hammer
+1 Howling Mine
+1 Lightning Greaves
+1 Lithoform Engine
+1 Mindsplice Apparatus
+1 Mox Opal
+1 Primal Amulet
+1 Sensei's Divining Top
+1 Sol Ring
+1 Strionic Resonator
+1 Swiftfoot Boots
+1 The Immortal Sun
+1 The One Ring
+1 Time Sieve
+1 Vedalken Orrery
+1 Wizard's Staff
+1 Wondrous Crucible
+1 Anguished Unmaking
+1 Chaos Warp
+1 Display of Power
+1 Dramatic Reversal
+1 Flame of Anor
+1 Fracture
+1 Hindering Light
+1 Mortify
+1 Path to Exile
+1 Swords to Plowshares
+1 Teferi's Protection
+1 Utter End
+1 Void Rend
+1 Goliath Daydreamer
+1 Apex of Power
+1 Approach of the Second Sun
+1 Beacon of Tomorrows
+1 Cruel Ultimatum
+1 Farewell
+1 Inspired Ultimatum
+1 Jeska's Will
+1 Mnemonic Deluge
+1 Peer into the Abyss
+1 Personal Tutor
+1 Reconstruct History
+1 Ruinous Ultimatum
+1 Sea Gate Restoration
+1 Storm Herd
+1 Time Stretch
+1 Wake the Past

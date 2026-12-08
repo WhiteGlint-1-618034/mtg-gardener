@@ -1,6 +1,6 @@
 import { GAME_CHANGERS, canSwap } from "../infer";
 import { analyzeSoil, landQuality } from "../manabase";
-import { isMainZone, mainCount } from "../categories";
+import { colorIdentityOf, isMainZone, mainCount } from "../categories";
 import type { CardVerdict, CachedCard, Deck, DeckLine, Suggestion, WatchItem } from "../types";
 import { deckSizeRule } from "../types";
 import type { Signals } from "../engine/parse";
@@ -44,6 +44,10 @@ function asCached(card: SigCard): CachedCard {
     usd: null,
     tags: card.tg,
   };
+}
+
+function escapeRe(text: string) {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
 function inIdentity(card: SigCard, identity: string[]) {
@@ -145,7 +149,8 @@ export function judgeDeck(deck: Deck, catalog: Catalog | null): Judgment {
 
   const names = new Set(deck.entries.filter((e) => e.zone !== "nursery").map((e) => e.name.toLowerCase()));
   const commanderCard = deck.cards[(deck.commanderName ?? "").toLowerCase()];
-  const identity = commanderCard?.colorIdentity ?? [];
+  // Partners: identity is the union of both commanders.
+  const identity = colorIdentityOf(deck.commanderName, deck.cards, deck.entries);
   const remembered = (deck.analysis?.lines ?? []).map((line) => ({ cards: line.cards, produces: line.produces }));
   // A combo that needs an off-identity card isn't a line this deck has.
   const legalNames = new Set(
@@ -192,16 +197,58 @@ export function judgeDeck(deck: Deck, catalog: Catalog | null): Judgment {
     if (forbidden) return true;
     return cuttableFromScaffold(readByName.get(row.card.name.toLowerCase())?.edges ?? []);
   });
-  const picked: { row: EngineRow; copies: number; legality: boolean }[] = [];
+  const picked: { row: EngineRow; copies: number; legality: boolean; landExcess?: boolean }[] = [];
   let left = overExact ? mainTotal - size.count : 0;
   for (const row of legalWeeds) {
     const copies = row.copies;
     picked.push({ row, copies, legality: true });
     if (row.entry.zone !== "sideboard" && overExact) left = Math.max(0, left - copies);
   }
+
+  // Too many lands is a cut too: name the weakest ones (colorless and off-plan first, utility lands last).
+  // One over is a style call (tuned lists run 36 on purpose); two or more is a real excess.
+  const soil = analyzeSoil(deck.entries.filter((e) => e.zone !== "sideboard" && e.zone !== "nursery"), deck.cards, deck.format);
+  const extraLands = deck.format === "sixty" ? 0 : soil.landCount - soil.targetMax;
+  const landCuts: { row: EngineRow; copies: number }[] = [];
+  if (extraLands >= 2) {
+    const colorsOf = (card: CachedCard) => (card.producedMana ?? []).filter((c) => identity.includes(c)).length;
+    const utility = (card: CachedCard) =>
+      card.oracleText
+        .split("\n")
+        .some((line) => line.trim() && !/^\(?\{t\}: add|^add |enters tapped|^\(|^cycling|pay 2 life|^as this land enters/i.test(line.trim()));
+    const lands = rows
+      .filter((r) => r.land && !r.illegal && r.entry.zone === "main")
+      // Spell // land MDFCs (Sea Gate Restoration) are spells first; they aren't a land slot to cut.
+      .filter((r) => !/\/\//.test(r.card.typeLine) || /^land/i.test(r.card.typeLine))
+      .filter((r) => !onLine.has(r.card.name.toLowerCase()))
+      // In three or more colors, a land that taps for more of them matters more than entering untapped.
+      .map((r) => ({ r, q: landQuality(r.card) + (identity.length >= 3 ? 16 : 8) * colorsOf(r.card) + (utility(r.card) ? 40 : 0) }))
+      .sort((a, b) => a.q - b.q || a.r.card.name.localeCompare(b.r.card.name));
+    let leftLands = extraLands;
+    for (const { r } of lands) {
+      if (leftLands <= 0) break;
+      const copies = Math.min(r.entry.count, leftLands);
+      leftLands -= copies;
+      landCuts.push({ row: r, copies });
+    }
+  }
+
   if (overExact) {
+    // Cards that work against the deck and surplus lands go first, then the loosest cards, until it's 100.
+    const clashes = suggestWeeds.filter((row) =>
+      (readByName.get(row.card.name.toLowerCase())?.edges ?? []).some((edge) => edge.kind === "conflicts"),
+    );
+    for (const row of clashes) {
+      picked.push({ row, copies: row.copies, legality: false });
+      left -= row.copies;
+    }
+    for (const { row, copies } of landCuts) {
+      picked.push({ row, copies, legality: false, landExcess: true });
+      left -= copies;
+    }
     for (const row of suggestWeeds) {
       if (left <= 0) break;
+      if (picked.some((p) => p.row === row)) continue;
       const copies = Math.min(row.copies, left);
       if (copies <= 0) continue;
       picked.push({ row, copies, legality: false });
@@ -219,6 +266,7 @@ export function judgeDeck(deck: Deck, catalog: Catalog | null): Judgment {
       picked.push({ row, copies: row.copies, legality: false });
       if (picked.filter((p) => !p.legality).length >= 8) break;
     }
+    for (const { row, copies } of landCuts) picked.push({ row, copies, legality: false, landExcess: true });
   }
   if (deck.format === "sixty") {
     const board = rows.filter((r) => r.entry.zone === "sideboard" && r.factors[0] !== "extra copy");
@@ -240,7 +288,15 @@ export function judgeDeck(deck: Deck, catalog: Catalog | null): Judgment {
   const growPool = growFrom(catalog, names, identity, demand, deck.commanderName, template, read.commander?.produces, read.commander?.consumes, commanderTribe(read, commanderCard));
   const overNinetyNine = overExact;
   const usedSwaps = new Set<string>();
-  const trim: CardVerdict[] = picked.flatMap(({ row, copies, legality }) => {
+  const trim: CardVerdict[] = picked.flatMap(({ row, copies, legality, landExcess }) => {
+    if (landExcess) {
+      return [{
+        name: row.card.name,
+        kind: "weed" as const,
+        copies,
+        reason: `${soil.landCount} lands against a target of ${soil.targetMin}-${soil.targetMax} for this curve. ${row.card.name} is one of the weakest lands here.`,
+      }];
+    }
     const jobs = jobsOf(row.signals, read.commander);
     const ruling = rulingFor(row.card, catalog);
     const changer = GAME_CHANGERS.has(row.card.name.toLowerCase());
@@ -258,13 +314,18 @@ export function judgeDeck(deck: Deck, catalog: Catalog | null): Judgment {
           : `${row.card.name} is a Game Changer, and bracket 2 keeps three. Fast mana stays ahead of this.`
         : row.entry.zone === "sideboard"
           ? `${row.card.name} is past the sideboard cap. Lowest fit on the board, not a main-deck cut.`
-          : edges.length
-            ? edges.map((edge) => edge.note).join(" ")
+          : edges.some((edge) => edge.kind === "conflicts")
+            ? `${edges.filter((edge) => edge.kind === "conflicts").map((edge) => edge.note).join(". ")}.`
+            : edges.some((edge) => edge.kind === "redundant")
+              ? edges.filter((edge) => edge.kind === "redundant").map((edge) => edge.note).join(" ")
+              : edges.length
+                ? edges.map((edge) => edge.note).join(" ")
             : `${row.card.name} shares no Oracle produce or cost with the other cards here.`;
     if (!legality && !changer && jobs.length && edges.length === 0) {
       reason = `${row.card.name} is only a ${jobs.join("/")} here, and that job is already covered.`;
     }
-    if (ruling) reason = `${reason} Ruling: ${ruling}`;
+    // Rulings used to be appended to every cut. They buried the reason, so they stay out of trim.
+    void ruling;
     let replaceWith: string | undefined;
     if ((atExact || floorOnly) && !legality && row.entry.zone !== "sideboard") {
       const swap = growPool.find((g) => {
@@ -279,9 +340,16 @@ export function judgeDeck(deck: Deck, catalog: Catalog | null): Judgment {
       reason = `${reason} Same slot: ${swap.name}.`;
     }
     if (overNinetyNine) replaceWith = undefined;
+    const quoted = reason.includes("“");
     reason = groundClaim(reason, readCard?.facts ?? readOracle(row.card));
+    // The reason already quotes the line that matters; a second copy of the whole Oracle is noise.
+    if (quoted) reason = reason.replace(/\s*Oracle: “[^”]*”\.?$/, "");
     return [{ name: row.card.name, kind: "weed" as const, reason, copies, replaceWith }];
   });
+
+  // A tuned list doesn't need a dozen ideas. Ideas scale with what's actually wrong.
+  const cuts = trim.filter((t) => !t.reason.startsWith("Legality")).length;
+  const growCap = Math.min(12, Math.max(2, cuts + template.holes.length * 4));
 
   const fresh = growPool.filter((g) => {
     const card = catalog?.byName.get(g.name.toLowerCase());
@@ -299,7 +367,7 @@ export function judgeDeck(deck: Deck, catalog: Catalog | null): Judgment {
 
   return {
     trim,
-    grow: growPool.slice(0, 12),
+    grow: growPool.slice(0, growCap),
     watch: fresh.slice(0, 8).map((g) => ({
       id: `new-${g.name}`,
       kind: "new" as const,
@@ -327,11 +395,21 @@ const EVENT_LABEL: Record<string, string> = {
   "spell.cast": "casting spells",
   "land.enter": "lands entering",
   "sacrifice.creature": "sacrificing creatures",
+  draw: "cards in hand",
+  "creature.power.graveyard": "big creatures in the graveyard",
+  "graveyard.spell": "spells in the graveyard",
 };
-const say = (events: string[]) => events.map((e) => EVENT_LABEL[e] ?? e).join(", ");
+// "+1/+1 counters, counters" says the same thing twice: drop the generic one when a specific one is there.
+const say = (events: string[]) => {
+  const list = events.includes("counter.any") && events.some((e) => e.startsWith("counter.") && e !== "counter.any")
+    ? events.filter((e) => e !== "counter.any")
+    : events;
+  return [...new Set(list.map((e) => EVENT_LABEL[e] ?? e))].join(" and ");
+};
 
 /** Events too generic to recommend a card for on their own. */
-const WEAK_EVENTS = new Set(["draw", "spell.cast", "life.gain", "graveyard.leave", "experience", "selection"]);
+// life.lose can't tell "you lose life" (a cost) from "an opponent lost life" (spectacle), so it never drives a suggestion.
+const WEAK_EVENTS = new Set(["draw", "spell.cast", "life.gain", "life.lose", "graveyard.leave", "experience", "selection"]);
 
 function growFrom(
   catalog: Catalog | null,
@@ -350,6 +428,16 @@ function growFrom(
   // Payoffs: cards that spend what the commander makes (Impact Tremors for Krenko's tokens).
   const makes = new Set([...(commanderMakes ?? [])].filter((e) => !WEAK_EVENTS.has(e)));
   const open = new Set(template.holes.map((h) => h.id));
+  // Commanders that count cards in hand (Cecily: "eleven or more cards in your hand") want draw and hate discard.
+  const commanderText = commander ? (catalog.byName.get(commander.toLowerCase())?.o ?? "").toLowerCase() : "";
+  const handHungry = /\b\w+ or more cards in your hand|maximum hand size is/.test(commanderText);
+  if (handHungry) want.add("draw");
+  // A commander that only grows itself (Kresh) doesn't make counters for other cards to pay off.
+  if (/counters? on (?:it|itself|this creature)\b/.test(commanderText) || (commander && new RegExp(`counters? on ${escapeRe(commander.toLowerCase().split(/[ ,]/)[0]!)}\\b`).test(commanderText))) {
+    if (!/counters? on (?:each|target|another|other|up to)/.test(commanderText)) {
+      for (const e of [...makes]) if (e.startsWith("counter.")) makes.delete(e);
+    }
+  }
   const scored: { card: SigCard; score: number; why: string }[] = [];
   for (const card of catalog.cards) {
     if (card.leg !== "legal") continue;
@@ -357,6 +445,7 @@ function growFrom(
     if (commander && card.n.toLowerCase() === commander.toLowerCase()) continue;
     if (!inIdentity(card, identity)) continue;
     if (card.t.toLowerCase().includes("land") && !card.t.toLowerCase().includes("creature") && landQuality(asCached(card)) < 20) continue;
+    if (handHungry && (card.p.includes("discard.self") || card.p.includes("discard.hand"))) continue;
     const fed = card.p.filter((event) => want.has(event));
     const kinCard = !!tribe && card.t.toLowerCase().includes(tribe);
     const pays = card.c.filter((event) => makes.has(event));

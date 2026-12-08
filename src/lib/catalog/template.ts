@@ -80,6 +80,16 @@ export function templateOf(deck: Deck, read: EngineRead, lines: DeckLine[]): Tem
   const widePayoffs = rows.filter((r) => r.signals.consumes.has("creature.wide")).length;
   if (wideMakers >= 6 && widePayoffs >= 4) winHave += 1;
   if (lanes.includes("voltron") && !noWin) winHave += 1;
+  // A commander that grows itself every turn (Kresh) closes through commander damage.
+  const commanderCard = deck.commanderName ? deck.cards[deck.commanderName.toLowerCase()] : undefined;
+  const shortName = deck.commanderName?.toLowerCase().split(/[ ,]/)[0] ?? "";
+  if (
+    commanderCard &&
+    /creature/i.test(commanderCard.typeLine) &&
+    new RegExp(`\\+1/\\+1 counters? on (?:it|itself|this creature|${shortName.replace(/[^a-z0-9]/g, "")})\\b`).test(commanderCard.oracleText.toLowerCase())
+  ) {
+    winHave += 1;
+  }
 
   let drawWant = low ? 8 : 10;
   if (failings.has("topdeck")) drawWant = 12;

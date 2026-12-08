@@ -111,6 +111,14 @@ adds a tiny resolve hook so plain Node can find the files. No extra dependency n
   output without failing the run. When the parser learns one, drop the `todo` and it becomes
   a real regression test.
 
+- `src/lib/engine/decks.test.ts`: whole 100-card decks from `src/lib/engine/fixtures/decks/`
+  run through the real catalog and judge. Includes Rares's three benchmarks:
+  `mimeoplasm.txt` (near-perfect: slim-to-no changes), `kresh.txt` (needs trimming) and
+  `cecily.txt` (a partner pile that needs direction). Each assertion is a call a strong
+  player would make about that deck. To eyeball a deck the way the app would judge it:
+  `node --experimental-strip-types --import ./scripts/test/ts-resolve.mjs scripts/review/review-deck.ts src/lib/engine/fixtures/decks/kresh.txt`.
+  Fixtures go through the app's own intake parser, so any paste format the app accepts works.
+
 To add a card: append it to `fixtures/cards.json` (same short keys as the catalog: `n`, `t`, `o`,
 `ci`, `cmc`, `mc`, `kw`, `pw`, `tu`), run `npm run test:golden:update`, and write any
 "it should also read as…" expectations in `misreads.test.ts`.

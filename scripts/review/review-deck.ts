@@ -6,6 +6,8 @@ import { readFileSync } from "node:fs";
 import { loadCatalog } from "../../src/lib/catalog/load.ts";
 import { judgeDeck } from "../../src/lib/catalog/judge.ts";
 import { readDeck } from "../../src/lib/engine/score.ts";
+import { detectCommander } from "../../src/lib/categories.ts";
+import { parseDeckList } from "../../src/lib/parse-deck.ts";
 import { analyzeSoil } from "../../src/lib/manabase.ts";
 import { EMPTY_PACKET, type CachedCard, type Deck, type DeckEntry } from "../../src/lib/types.ts";
 import type { SigCard } from "../../src/lib/catalog/types.ts";
@@ -35,26 +37,24 @@ export function cardOf(c: SigCard, tags?: string[]): CachedCard {
 
 export async function deckFromList(text: string): Promise<{ deck: Deck; missing: string[] }> {
   const catalog = await loadCatalog();
+  const byFront = new Map<string, SigCard>();
+  for (const c of catalog.cards)
+    if (c.n.includes(" // ")) byFront.set(c.n.split(" // ")[0]!.toLowerCase(), c);
   const entries: DeckEntry[] = [];
   const cards: Record<string, CachedCard> = {};
   const missing: string[] = [];
-  let commander: string | null = null;
-  for (const raw of text.split(/\r?\n/)) {
-    const line = raw.trim();
-    if (!line) continue;
-    const cmd = line.match(/^Commander:\s*(.+)$/i);
-    const m = cmd ? [null, "1", cmd[1]] : line.match(/^(\d+)\s+(.+)$/);
-    if (!m) continue;
-    const name = m[2]!.trim();
-    const sig = catalog.byName.get(name.toLowerCase());
+  // Same intake parser the app uses, so fixtures double as intake-format tests.
+  for (const e of parseDeckList(text)) {
+    const key = e.name.toLowerCase();
+    const sig = catalog.byName.get(key) ?? byFront.get(key);
     if (!sig) {
-      missing.push(name);
+      missing.push(e.name);
       continue;
     }
     cards[sig.n.toLowerCase()] = cardOf(sig, catalog.tags.get(sig.n.toLowerCase()));
-    if (cmd) commander = sig.n;
-    entries.push({ count: Number(m[1]), name: sig.n, zone: cmd ? "commander" : "main" });
+    entries.push({ ...e, name: sig.n });
   }
+  const commander = detectCommander(entries, cards);
   const deck: Deck = {
     id: "review",
     name: commander ?? "deck",

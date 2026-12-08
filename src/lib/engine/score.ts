@@ -1,4 +1,4 @@
-import { colorIdentityOf, lookup, mainCount } from "../categories";
+import { colorIdentityOf, commanderCardsOf, lookup, mainCount } from "../categories";
 import { analyzeSoil } from "../manabase";
 import type { CachedCard, Deck, DeckEntry } from "../types";
 import { parseCard, type Signals } from "./parse";
@@ -72,6 +72,13 @@ function topKeys(map: Map<string, number>, n: number) {
 /**
  * Oracle produce/consume graph for this list. Intake preferences are not read here.
  */
+function mergeSignals(all: Signals[]): Signals {
+  const keys = ["produces", "implicit", "consumes", "types", "keywords", "roles", "tribes"] as const;
+  const out = {} as Signals;
+  for (const k of keys) out[k] = new Set(all.flatMap((s) => [...s[k]]));
+  return out;
+}
+
 export function readDeck(deck: Deck): EngineRead | null {
   const commanderFormat = deck.format !== "sixty";
   const target = commanderFormat ? 100 : 60;
@@ -81,17 +88,24 @@ export function readDeck(deck: Deck): EngineRead | null {
   const packed = entries
     .map((e) => ({ e, c: lookup(deck.cards, e.name) }))
     .filter((x): x is { e: DeckEntry; c: CachedCard } => !!x.c);
-  const commanderCard = lookup(deck.cards, deck.commanderName ?? "");
-  const commander = commanderCard ? parseCard(commanderCard) : null;
+  // Partners are read as one commander: what either makes or wants counts.
+  const commanderCards = commanderCardsOf(deck.commanderName, deck.cards, entries);
+  const commanderCard = commanderCards[0];
+  const commander = commanderCards.length ? mergeSignals(commanderCards.map((c) => parseCard(c))) : null;
   // A commander with a tap ability (Krenko, Urza…) wants haste the turn it lands.
-  if (commander && commanderCard && /\{t\}[^:\n]*:/i.test(commanderCard.oracleText) && !commander.keywords.has("haste")) {
+  // Mana-only taps (Hargilde: "{T}: Add {C}{C}") don't count.
+  if (
+    commander &&
+    commanderCards.some((c) => /\{t\}[^:\n]*:(?!\s*add\b)/i.test(c.oracleText)) &&
+    !commander.keywords.has("haste")
+  ) {
     commander.consumes.add("haste.grant");
   }
-  const commanderKey = deck.commanderName?.toLowerCase() ?? "";
+  const commanderKeys = new Set(commanderCards.map((c) => c.name.toLowerCase()));
   const identity = colorIdentityOf(deck.commanderName, deck.cards, entries);
   const soil = analyzeSoil(entries.filter((e) => e.zone !== "sideboard"), deck.cards, deck.format);
   const parsed = packed
-    .filter(({ c }) => c.name.toLowerCase() !== commanderKey)
+    .filter(({ c }) => !commanderKeys.has(c.name.toLowerCase()))
     .map(({ c }) => parseCard(c));
   const produced = tally(parsed, (s) => s.produces);
   const consumed = tally(parsed, (s) => s.consumes);
@@ -103,7 +117,7 @@ export function readDeck(deck: Deck): EngineRead | null {
   }
 
   // The creature type the commander names and the list runs (Krenko → goblin).
-  const commanderText = commanderCard?.oracleText.toLowerCase() ?? "";
+  const commanderText = commanderCards.map((c) => c.oracleText.toLowerCase()).join("\n");
   const commanderTribe =
     [...tribeCounts.entries()]
       .filter(([, n]) => n >= 6)
@@ -151,7 +165,7 @@ export function readDeck(deck: Deck): EngineRead | null {
 
   const rows: EngineRow[] = [];
   for (const { e, c } of packed) {
-    if (e.zone === "commander" || c.name.toLowerCase() === commanderKey) continue;
+    if (e.zone === "commander" || commanderKeys.has(c.name.toLowerCase())) continue;
     const signals = parseCard(c);
     const illegal = commanderFormat && offIdentity(c, identity);
     const extra = !isBasic(c) && !anyNumber(c) && e.count > copyCap ? e.count - copyCap : 0;

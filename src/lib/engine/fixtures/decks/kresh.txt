@@ -1,0 +1,90 @@
+// Benchmark "bad": Rares's fight-spell Kresh. Needs trimming and optimising.
+Commander
+Kresh the Bloodbraided
+
+1 Ignoble Hierarch
+1 Lightning Serpent
+1 Ulvenwald Tracker
+1 Hellspark Elemental
+1 Hunted Horror
+1 Mawloc
+1 Ball Lightning
+1 Groundbreaker
+1 Henzie "Toolbox" Torre
+1 Lightning Skelemental
+1 Daemogoth Titan
+1 Hunted Troll
+1 Neyith of the Dire Hunt
+1 Phyrexian Obliterator
+1 Hivespine Wolverine
+1 Hunted Dragon
+1 Gleancrawler
+1 Nessian Wilds Ravager
+1 Ravager Wurm
+1 Vigor
+1 Foe-Razer Regent
+1 Gruul Ragebeast
+1 Thorn Mammoth
+1 Apex Altisaur
+1 Arni Slays the Troll
+1 Oversold Cemetery
+1 Haunted Crossroads
+1 Shifting Shadow
+1 Gimli's Reckless Might
+1 Rite of the Raging Storm
+1 Guild Feud
+1 Infernal Genesis
+1 Killer Instinct
+1 Arena
+1 Blood Crypt
+1 Cinder Glade
+1 Command Tower
+1 Dragonskull Summit
+1 Forbidden Orchard
+1 Golgari Rot Farm
+1 Gruul Turf
+1 Overgrown Tomb
+1 Rakdos Carnarium
+1 Reflecting Pool
+1 Rootbound Crag
+1 Savage Lands
+1 Smoldering Marsh
+7 Snow-Covered Forest
+5 Snow-Covered Mountain
+4 Snow-Covered Swamp
+1 Stomping Ground
+1 Temple of the False God
+1 Volrath's Stronghold
+1 Woodland Cemetery
+1 Ziatora's Proving Ground
+1 Bushwhack
+1 Plow Through
+1 Primal Might
+1 Barroom Brawl
+1 Mandate of Abaddon
+1 Rivals' Duel
+1 Undercity Uprising
+1 Traverse the Outlands
+1 Blood Feud
+1 Alpha Brawl
+1 Ezuri's Predation
+1 Mutant's Prey
+1 Tail Swipe
+1 Ancient Animus
+1 Inscription of Abundance
+1 Pit Fight
+1 Pounce
+1 Prizefight
+1 Setessan Tactics
+1 Skyshroud Ambush
+1 Titanic Brawl
+1 Khalni Ambush
+1 Back for More
+1 Glaring Spotlight
+1 Shadowspear
+1 Sol Ring
+1 Howling Mine
+1 Chromatic Lantern
+1 Font of Mythos
+1 Domri Rade
+1 Domri, Anarch of Bolas

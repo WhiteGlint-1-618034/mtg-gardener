@@ -551,6 +551,19 @@ function usedAndMade(text: string): { used: string[]; made: string[] } {
   else if (/destroy target|exile target/.test(s) && !FLICKER.test(s) && !/(?:destroy|exile) target [^.]{0,40}you control/.test(s)) {
     made.push("removal");
   }
+  // Fight is creature removal (Kresh, Ulvenwald Tracker).
+  if (/\bfights?\b/.test(s)) made.push("removal", "fight");
+  // Killing a creature makes a creature die: food for "whenever a creature dies" (Kresh, Blood Artist).
+  if (
+    /destroy target (?:[a-z]+ )?creature|\bfights?\b|deals? [^.]{0,40}damage to (?:up to one )?(?:any target|(?:another )?target (?:[a-z]+ )?creature|each (?:[a-z]+ )?creature)|target creature (?:an opponent controls )?gets -\d/.test(s)
+  ) {
+    made.push("creature.die");
+  }
+  // Creatures that sacrifice themselves at end step (Ball Lightning, Rite tokens, Killer Instinct).
+  if (/sacrifice (?:it|them|this (?:creature|token)|that (?:creature|token)|those (?:creatures|tokens)|~) at the beginning of the next end step|at the beginning of (?:the|your) (?:next )?end step, sacrifice/.test(s)) {
+    made.push("creature.die", "sacrifice.creature");
+  }
+  if (/number of (?:[a-z]+ )?cards in (?:all graveyards|your graveyard|each graveyard)/.test(s)) used.push("graveyard.card");
   if (FLICKER.test(s)) made.push("flicker", "creature.enter");
   if (/extra turn/.test(s)) made.push("extra.turn");
   if (/additional combat/.test(s)) made.push("extra.combat");
@@ -731,11 +744,20 @@ export function parseCard(card: CachedCard): Signals {
 
   if ([...produces].some((e) => e.startsWith("counter.") && e !== "counter.any")) produces.add("counter.any");
   if (types.has("planeswalker")) produces.add("counter.any"); // loyalty counters: proliferate food
-  if (/one or more (?:[+\-\d/]+ )?counters|(?:twice that many|that many plus (?:one|1))[^.]{0,30}counters|additional [^.]{0,20}counter/.test(whole)) {
+  // Doublers (Hardened Scales, Doubling Season) replace counters being put: they both want and make them.
+  // "Enters with a number of additional +1/+1 counters" (The Mimeoplasm) is not a doubler.
+  if (/would (?:be )?(?:put|placed)[^.]*(?:twice that many|that many plus (?:one|1)|additional|one more)/.test(whole)) {
     produces.add("counter.any");
+    consumes.add("counter.any");
+  } else if (/whenever one or more (?:[+\-\d/]+ )?counters (?:are|is) put/.test(whole)) {
     consumes.add("counter.any");
   }
   if (/loyalty abilit/.test(whole)) consumes.add("counter.any");
+  // Ball Lightning, Hellspark Elemental: the body dies every turn it's cast. That's food for death triggers.
+  if (/at the beginning of (?:the|each|your)? ?(?:next )?end step,? sacrifice (?:this (?:creature|token)|it\b)|sacrifice (?:it|them|this creature) at the beginning of the next end step/.test(whole)) {
+    produces.add("creature.die");
+    produces.add("sacrifice.creature");
+  }
 
   return { produces, implicit, consumes, types, keywords, roles, tribes };
 }

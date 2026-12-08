@@ -391,7 +391,10 @@ export function landQuality(card: CachedCard): number {
   if (late && /enters tapped unless/.test(o)) q -= 15;
   if (early) q += 18;
   if (fastCheck) q += 20;
-  if (/unless you pay 2 life/.test(o)) q += 28;
+  // Shocks: old wording "unless you pay 2 life", current wording "As this land enters, you may pay 2 life".
+  if (/unless you pay 2 life|you may pay 2 life/.test(o)) q += 28;
+  // Temple of the False God: two mana, but only once you already have five lands.
+  if (/activate only if you control five or more lands/.test(o)) q -= 45;
   if (/add \{c\}\{c\}|add two mana/.test(o)) q += 45;
   if (/commander.s color identity/.test(o)) q += 50;
   if (/any type that a land you control could produce/.test(o)) q += 42;
