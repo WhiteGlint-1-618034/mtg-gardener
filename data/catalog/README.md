@@ -20,11 +20,10 @@ here and come from Scryfall at runtime.
 
 ## Tagger tags
 
-Scryfall Tagger is a community project that labels what each card *does* (sac outlet, flicker,
+Scryfall Tagger is a community project that labels what each card _does_ (sac outlet, flicker,
 gives indestructible…). There's no bulk download, so `scripts/ingest-tags.ts` runs one
 `otag:<tag>` search per tag listed in `src/lib/engine/tags.ts` and records which cards carry it.
 That covers the whole catalog, including cards nobody has pasted. The engine merges these tags
 with its own regex read (`parseCard` → `applyTags`).
 
-The GitHub Action `refresh card tags` runs it every Monday (or on demand from the Actions tab),
-re-runs `catalog:signals`, and commits the result to `main`.
+Run it locally (a few minutes), then `npm run catalog:signals`, commit, and pull into Grok.

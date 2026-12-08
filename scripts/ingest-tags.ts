@@ -4,7 +4,7 @@
  *   npm run catalog:tags      (then npm run catalog:signals)
  *
  * Writes data/catalog/built/tags.jsonl ({ n, tags } per card) and tags.report.json (cards per
- * tag; 0 means Tagger has no tag by that name). Runs weekly in .github/workflows/tags.yml.
+ * tag; 0 means Tagger has no tag by that name). Run it locally; it takes a few minutes.
  * Scryfall asks for a User-Agent, an Accept header, and no more than ~10 requests a second.
  */
 import { writeFileSync } from "node:fs";
@@ -24,12 +24,14 @@ type Page = {
 };
 
 async function get(url: string): Promise<Page | null> {
-  for (let attempt = 0; attempt < 4; attempt++) {
-    await sleep(120);
+  for (let attempt = 0; attempt < 8; attempt++) {
+    await sleep(150);
     const res = await fetch(url, { headers: HEADERS });
     if (res.status === 404) return null; // no cards with this tag
     if (res.status === 429 || res.status >= 500) {
-      await sleep(1000 * 2 ** attempt);
+      await sleep(
+        Number(res.headers.get("retry-after")) * 1000 || 2000 * 2 ** Math.min(attempt, 4),
+      );
       continue;
     }
     if (!res.ok) throw new Error(`${res.status} for ${url}: ${await res.text()}`);

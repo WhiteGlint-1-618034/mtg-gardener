@@ -83,7 +83,7 @@ weighted). See [`src/lib/engine/README.md`](src/lib/engine/README.md).
 
 | Command                      | Runs                                                                                                                                       |
 | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| `npm test`                   | `test:app` + `test:scripts`. This is what CI runs                                                                                          |
+| `npm test`                   | `test:app` + `test:scripts`. Run before pulling into Grok (no CI)                                                                          |
 | `npm run test:app`           | Every `src/**/*.test.ts`: engine, trim, manabase, judge, layers, rules, plus template auth/app-data tests                                  |
 | `npm run test:engine`        | Just the engine tests (fast loop while working on the parser)                                                                              |
 | `npm run test:golden:update` | Rewrites the parser snapshot after an intentional change. Review the diff!                                                                 |
