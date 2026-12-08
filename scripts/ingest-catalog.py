@@ -56,6 +56,8 @@ def ingest_cards() -> dict[str, str]:
                 "leg": legal,
                 "rel": card.get("released_at"),
                 "prod": card.get("produced_mana") or [],
+                # EDHREC popularity rank (1 = most played). Lets "grow" prefer cards people actually run.
+                "er": card.get("edhrec_rank"),
             }
             dst.write(json.dumps(rec, ensure_ascii=False) + "\n")
             name_to_id[card["name"].lower()] = card.get("oracle_id") or ""

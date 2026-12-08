@@ -8,7 +8,7 @@ import { readDeck, type EngineRead, type EngineRow } from "../engine/score";
 import { tiltRead } from "../engine/preferences";
 import type { Catalog, Line, SigCard } from "./types";
 import { isWinCard, templateOf } from "./template";
-import { cuttableFromScaffold, fitNote, scaffoldOf } from "../layers/scaffold";
+import { commanderTribe, cuttableFromScaffold, fitNote, scaffoldOf } from "../layers/scaffold";
 import { groundClaim, readOracle } from "../layers/oracle";
 
 const LINKED = new Set(["fuel", "payoff", "donor", "body"]);
@@ -147,9 +147,16 @@ export function judgeDeck(deck: Deck, catalog: Catalog | null): Judgment {
   const commanderCard = deck.cards[(deck.commanderName ?? "").toLowerCase()];
   const identity = commanderCard?.colorIdentity ?? [];
   const remembered = (deck.analysis?.lines ?? []).map((line) => ({ cards: line.cards, produces: line.produces }));
+  // A combo that needs an off-identity card isn't a line this deck has.
+  const legalNames = new Set(
+    [...names].filter((n) => {
+      const card = deck.cards[n];
+      return !card || !identity.length || (card.colorIdentity ?? []).every((c) => c === "C" || identity.includes(c));
+    }),
+  );
   const lines = [
-    ...(catalog?.lines ?? []).filter((line) => hits(line, names, deck.commanderName)),
-    ...remembered.filter((line) => hits(line, names, deck.commanderName)),
+    ...(catalog?.lines ?? []).filter((line) => hits(line, legalNames, deck.commanderName)),
+    ...remembered.filter((line) => hits(line, legalNames, deck.commanderName)),
   ];
   const onLine = new Set(lines.flatMap((line) => line.cards.map((c) => c.toLowerCase())));
   const deckLines = lines.slice(0, 12).map((line) => ({ cards: line.cards, produces: line.produces }));
@@ -230,7 +237,7 @@ export function judgeDeck(deck: Deck, catalog: Catalog | null): Judgment {
     }
   }
 
-  const growPool = growFrom(catalog, names, identity, demand, deck.commanderName, template);
+  const growPool = growFrom(catalog, names, identity, demand, deck.commanderName, template, read.commander?.produces, read.commander?.consumes, commanderTribe(read, commanderCard));
   const overNinetyNine = overExact;
   const usedSwaps = new Set<string>();
   const trim: CardVerdict[] = picked.flatMap(({ row, copies, legality }) => {
@@ -306,6 +313,26 @@ export function judgeDeck(deck: Deck, catalog: Catalog | null): Judgment {
   };
 }
 
+const EVENT_LABEL: Record<string, string> = {
+  "etb.self": "enter-the-battlefield value",
+  "creature.enter": "creatures entering",
+  "creature.die": "creatures dying",
+  "creature.wide": "a wide board",
+  "graveyard.creature": "creatures in the graveyard",
+  "graveyard.card": "cards in the graveyard",
+  "haste.grant": "haste",
+  "counter.any": "counters",
+  "counter.plus1": "+1/+1 counters",
+  "token.create": "tokens",
+  "spell.cast": "casting spells",
+  "land.enter": "lands entering",
+  "sacrifice.creature": "sacrificing creatures",
+};
+const say = (events: string[]) => events.map((e) => EVENT_LABEL[e] ?? e).join(", ");
+
+/** Events too generic to recommend a card for on their own. */
+const WEAK_EVENTS = new Set(["draw", "spell.cast", "life.gain", "graveyard.leave", "experience", "selection"]);
+
 function growFrom(
   catalog: Catalog | null,
   names: Set<string>,
@@ -313,9 +340,15 @@ function growFrom(
   demand: string[],
   commander: string | null,
   template: { holes: { id: string }[]; landsAreRamp: boolean },
+  commanderMakes?: Set<string>,
+  commanderSpends?: Set<string>,
+  tribe?: string | null,
 ): Suggestion[] {
   if (!catalog) return [];
-  const want = new Set(demand);
+  const want = new Set([...demand, ...[...(commanderSpends ?? [])].filter((e) => !WEAK_EVENTS.has(e))]);
+  const short = new Set(demand);
+  // Payoffs: cards that spend what the commander makes (Impact Tremors for Krenko's tokens).
+  const makes = new Set([...(commanderMakes ?? [])].filter((e) => !WEAK_EVENTS.has(e)));
   const open = new Set(template.holes.map((h) => h.id));
   const scored: { card: SigCard; score: number; why: string }[] = [];
   for (const card of catalog.cards) {
@@ -324,12 +357,29 @@ function growFrom(
     if (commander && card.n.toLowerCase() === commander.toLowerCase()) continue;
     if (!inIdentity(card, identity)) continue;
     if (card.t.toLowerCase().includes("land") && !card.t.toLowerCase().includes("creature") && landQuality(asCached(card)) < 20) continue;
-    const hit = card.p.filter((event) => want.has(event));
+    const fed = card.p.filter((event) => want.has(event));
+    const kinCard = !!tribe && card.t.toLowerCase().includes(tribe);
+    const pays = card.c.filter((event) => makes.has(event));
+    const hit = [...fed, ...pays];
     const fillsWipe = open.has("wipe") && card.p.includes("wipe");
     const fillsWin = open.has("win") && isWinCard(card.o, card.kw);
-    if (!hit.length && !fillsWipe && !fillsWin) continue;
-    let score = hit.length * 10;
-    let why = hit.length ? `Produces ${hit.slice(0, 3).join(", ")}, which this commander spends.` : "";
+    if (!hit.length && !fillsWipe && !fillsWin && !kinCard) continue;
+    // Nobody plays most of the 30k cards in the catalog. Suggest what Commander players actually run:
+    // EDHREC rank (1 = most played) dominates, and unranked or deep-cut cards are skipped.
+    // Unranked cards (too new for EDHREC) are allowed but get no popularity boost.
+    if (card.er && card.er > 12000) continue;
+    const popularity = card.er ? Math.max(0, 90 - 6 * Math.log2(card.er)) : 0;
+    let score = Math.min(hit.length, 2) * 10 + popularity + (fed.some((e) => short.has(e)) ? 15 : 0);
+    if (kinCard) score += 25;
+    let why = fed.length
+      ? `Gives the commander ${say(fed.slice(0, 2))}, which it feeds on.`
+      : pays.length
+        ? `Pays off ${say(pays.slice(0, 2))}, which the commander makes.`
+        : kinCard
+          ? `A ${tribe} for the commander to count.`
+          : "";
+    // An off-plan finisher (Exsanguinate in a counters deck) isn't a recommendation.
+    if (fillsWin && !hit.length && commander) continue;
     if (open.has("draw") && card.r.includes("draw") && hit.length) {
       score += 30;
       why += " It also draws, and draw is short.";
@@ -354,10 +404,15 @@ function growFrom(
   }
   scored.sort((a, b) => b.score - a.score || a.card.cmc - b.card.cmc || a.card.n.localeCompare(b.card.n));
   const seen = new Set<string>();
+  const perReason = new Map<string, number>();
   const out: Suggestion[] = [];
   for (const row of scored) {
     const key = row.card.n.toLowerCase();
     if (seen.has(key)) continue;
+    // Spread suggestions across jobs: twelve haste enablers is not a plan.
+    const reason = row.why.split(".")[0] ?? "";
+    if ((perReason.get(reason) ?? 0) >= 4) continue;
+    perReason.set(reason, (perReason.get(reason) ?? 0) + 1);
     seen.add(key);
     out.push({ name: row.card.n, reason: row.why, role: "synergy" });
     if (out.length >= 24) break;

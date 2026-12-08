@@ -107,7 +107,8 @@ export const TAG_SIGNALS: Record<string, TagSignals> = {
   lifegain: { produces: ["life.gain"] },
   "extra-turn": { produces: ["extra.turn"] },
   "extra-combat": { produces: ["extra.combat"] },
-  "counters-matter": { consumes: ["counter.any"] },
+  // "counters-matter" left out on purpose: Tagger puts experience/energy (player) counters under it,
+  // which made Meren look like a proliferate deck.
   "repeatable-proliferate": { produces: ["counter.proliferate"] },
   "pseudo-proliferate": { produces: ["counter.proliferate"] },
 };

@@ -191,12 +191,6 @@ function ReviewPanel({ deck }: { deck: Deck }) {
           />
         </label>
       </div>
-      {deck.analysis?.scaffold ? (
-        <div className="rounded-md bg-soil p-3">
-          <p className="text-xs tracking-wide text-filigree">Scaffold</p>
-          <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-cream/85">{deck.analysis.scaffold}</p>
-        </div>
-      ) : null}
       {deck.analysis?.lines?.length ? (
         <div className="rounded-md bg-soil p-3">
           <p className="text-xs tracking-wide text-filigree">Complete lines</p>

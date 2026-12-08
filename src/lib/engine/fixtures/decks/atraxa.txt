@@ -1,0 +1,93 @@
+Commander: Atraxa, Praetors' Voice
+1 Sol Ring
+1 Arcane Signet
+1 Chromatic Lantern
+1 Fellwar Stone
+1 Birds of Paradise
+1 Cultivate
+1 Kodama's Reach
+1 Farseek
+1 Three Visits
+1 Nature's Lore
+1 Doubling Season
+1 Deepglow Skate
+1 Inexorable Tide
+1 Evolution Sage
+1 Flux Channeler
+1 Karn's Bastion
+1 Contentious Plan
+1 Tezzeret's Gambit
+1 Grateful Apparition
+1 Pir's Whim
+1 Hardened Scales
+1 Corpsejack Menace
+1 Vorinclex, Monstrous Raider
+1 Ozolith, the Shattered Spire
+1 Walking Ballista
+1 Hangarback Walker
+1 Fathom Mage
+1 Rishkar, Peema Renegade
+1 Bloom Tender
+1 Llanowar Elves
+1 Kalonian Hydra
+1 Forgotten Ancient
+1 Experiment Kraj
+1 Master Biomancer
+1 Cathars' Crusade
+1 Ajani, Mentor of Heroes
+1 Tamiyo, Field Researcher
+1 Vraska, Golgari Queen
+1 Oath of Teferi
+1 The Chain Veil
+1 Swords to Plowshares
+1 Path to Exile
+1 Anguished Unmaking
+1 Generous Gift
+1 Beast Within
+1 Counterspell
+1 Swan Song
+1 Cyclonic Rift
+1 Supreme Verdict
+1 Farewell
+1 Teferi's Protection
+1 Heroic Intervention
+1 Rhystic Study
+1 Mystic Remora
+1 Sylvan Library
+1 Guardian Project
+1 Toski, Bearer of Secrets
+1 Brainstorm
+1 Demonic Tutor
+1 Enlightened Tutor
+1 Command Tower
+1 Exotic Orchard
+1 Breeding Pool
+1 Hallowed Fountain
+1 Godless Shrine
+1 Overgrown Tomb
+1 Temple Garden
+1 Watery Grave
+1 Flooded Strand
+1 Polluted Delta
+1 Verdant Catacombs
+1 Windswept Heath
+1 Misty Rainforest
+1 Marsh Flats
+1 Indatha Triome
+1 Zagoth Triome
+1 Raugrin Triome
+1 Savai Triome
+1 Fabled Passage
+1 Prismatic Vista
+1 Reflecting Pool
+1 City of Brass
+1 Mana Confluence
+1 Forbidden Orchard
+1 Sunken Ruins
+1 Twilight Mire
+1 Flooded Grove
+1 Fetid Heath
+3 Forest
+2 Plains
+2 Island
+2 Swamp

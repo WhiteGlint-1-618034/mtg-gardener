@@ -32,12 +32,47 @@ function conflicts(row: EngineRow, read: EngineRead) {
 }
 
 function roleOf(row: EngineRow) {
+  if (row.land) return "land"; // a fetchland "searches", but it's a land, not a ramp spell
+  if (row.signals.produces.has("wipe")) return "wipe";
   for (const role of ["draw", "ramp", "interaction", "tutor"] as const) {
     if (row.signals.roles.has(role)) return role;
   }
   if (row.signals.produces.has("wipe")) return "wipe";
   if (row.land) return "land";
   return null;
+}
+
+/** The creature type the commander cares about, if the list actually runs it (6+ cards). */
+export function commanderTribe(read: EngineRead, commander?: CachedCard | null): string | null {
+  if (!commander) return null;
+  const text = commander.oracleText.toLowerCase();
+  const counts = new Map<string, number>();
+  for (const row of read.rows) for (const t of row.signals.tribes) counts.set(t, (counts.get(t) ?? 0) + 1);
+  const ranked = [...counts.entries()].filter(([, n]) => n >= 6).sort((a, b) => b[1] - a[1]);
+  for (const [t] of ranked) {
+    if (new RegExp(`\\b${t}s?\\b`).test(text)) return t;
+  }
+  return null;
+}
+
+/**
+ * How many of a role a normal 100-card pile wants before extra copies are actually redundant.
+ * Ten rocks isn't redundancy, it's a mana base. Only past these counts does "same job" mean cuttable.
+ */
+const ROLE_ROOM: Record<string, number> = { ramp: 16, draw: 15, interaction: 15, tutor: 6, wipe: 4 };
+
+const ROLE_LINE: Record<string, RegExp> = {
+  ramp: /\badd\b|search your library for [^.]*land|lands? you control/i,
+  draw: /\bdraw/i,
+  interaction: /destroy|exile|counter target|return target|damage|-\d+\/-\d+|sacrifices?/i,
+  tutor: /search your library/i,
+  wipe: /destroy|exile|each|all/i,
+};
+
+/** Quote the Oracle line that actually does the job, not just the first line ("Flying"). */
+function lineFor(facts: OracleFacts, role: string | null) {
+  const re = role ? ROLE_LINE[role] : undefined;
+  return (re && facts.lines.find((line) => re.test(line))) ?? facts.lines[0] ?? "";
 }
 
 function manaOnly(facts: OracleFacts) {
@@ -63,6 +98,14 @@ export function scaffoldOf(
       consumedBy.set(event, list);
     }
   }
+  // Tribal: the commander names a creature type the list is built around (Krenko counts Goblins).
+  const tribe = commanderTribe(read, commander);
+  const tribeWord = new RegExp(`\\b${tribe ?? "^$"}s?\\b`, "i");
+  const roleCount = new Map<string, number>();
+  for (const row of rows) {
+    const role = roleOf(row);
+    if (role) roleCount.set(role, (roleCount.get(role) ?? 0) + 1);
+  }
   const commanderLegendary = !!commander && /legendary/.test(commander.typeLine.toLowerCase()) && /creature/.test(commander.typeLine.toLowerCase());
 
   const cards: ScaffoldCard[] = rows.map((row) => {
@@ -75,12 +118,21 @@ export function scaffoldOf(
       const users = (consumedBy.get(event) ?? []).filter((name) => name !== row.card.name).slice(0, 2);
       for (const name of users) edges.push({ kind: "enables", with: name, note: `Oracle makes ${event} for ${name}. “${facts.lines[0] ?? ""}”` });
     }
+    for (const event of row.signals.consumes) {
+      if (read.commander?.produces.has(event)) {
+        edges.push({ kind: "enables", with: "commander", note: `Pays off ${event}, which the commander makes. “${facts.lines[0] ?? ""}”` });
+        break;
+      }
+    }
+    if (tribe && (row.signals.tribes.has(tribe) || facts.lines.some((line) => tribeWord.test(line)))) {
+      edges.push({ kind: "enables", with: commander?.name ?? "tribe", note: `${tribe[0]!.toUpperCase()}${tribe.slice(1)} deck: the commander counts or rewards ${tribe}s.` });
+    }
     if (facts.adds.length || row.signals.produces.has("mana.fast")) {
-      edges.push({ kind: "enables", with: "deck", note: `Oracle adds mana. “${facts.lines[0] ?? ""}”` });
+      edges.push({ kind: "enables", with: "deck", note: `Oracle adds mana. “${lineFor(facts, "ramp")}”` });
     }
     if (row.signals.roles.has("tutor") || row.signals.roles.has("draw") || row.signals.roles.has("ramp") || row.signals.roles.has("interaction")) {
       const job = ["tutor", "draw", "ramp", "interaction"].find((role) => row.signals.roles.has(role));
-      edges.push({ kind: "enables", with: "deck", note: `Oracle is ${job}. “${facts.lines[0] ?? ""}”` });
+      edges.push({ kind: "enables", with: "deck", note: `Oracle is ${job}. “${lineFor(facts, job ?? null)}”` });
     }
     if (facts.fear && commanderLegendary) {
       edges.push({
@@ -99,7 +151,7 @@ export function scaffoldOf(
       }
     }
     const role = roleOf(row);
-    if (role && role !== "land") {
+    if (role && role !== "land" && (roleCount.get(role) ?? 0) > (ROLE_ROOM[role] ?? 99)) {
       const better = rows
         .filter((other) => other !== row && roleOf(other) === role && other.engineScore > row.engineScore + 15)
         .sort((a, b) => b.engineScore - a.engineScore)[0];
@@ -108,7 +160,7 @@ export function scaffoldOf(
         edges.push({
           kind: "redundant",
           with: better.card.name,
-          note: `Same ${role} job in the text. This: “${facts.lines[0] ?? ""}”. ${better.card.name}: “${otherFacts?.lines[0] ?? ""}”.`,
+          note: `${roleCount.get(role)} cards already do ${role}, more than a deck needs. This: “${lineFor(facts, role)}”. ${better.card.name} does it better: “${otherFacts ? lineFor(otherFacts, role) : ""}”.`,
         });
       }
     } else if (role === "land") {

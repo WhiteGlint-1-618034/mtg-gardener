@@ -377,6 +377,13 @@ const FLICKER =
 /** "Return that card / it to the battlefield" names no type, so borrow one from the rest of the line. */
 const RETURN_UNTYPED = /return (?:it|that card|them|those cards) to the battlefield/;
 
+/** Board wipes. "Each creature gets +1/+1" is an anthem, so "each creature" alone is not enough. */
+const WIPE =
+  /destroy all|exile all|destroy each (?:artifact|creature|nonland|other|permanent)|exile each (?:artifact|creature|nonland|other|permanent)|(?:all|each) (?:other )?creatures? gets? -|deals? (?:\d+|x) damage to each creature|return all (?:nonland |other )?(?:permanents|creatures)[^.]{0,40}owners'? hands?/;
+
+/** Pumps for the whole team. Go-wide decks want these; they read the board, not a single target. */
+const ANTHEM = /(?:creatures|goblins|elves|zombies|soldiers|tokens) you control get \+|each (?:other )?creature (?:you control )?gets \+[^.]{0,40}for each|shares? (?:at least one )?(?:a )?creature type/;
+
 const SHIELD = /\b(?:hexproof|indestructible|shroud|protection)\b/;
 
 /**
@@ -402,6 +409,10 @@ function protects(text: string, name: string, produces: Set<string>): boolean {
   }
   if (/sacrifice another [^:]{0,40}:[^.]{0,20}return that card to the battlefield/.test(whole)) return true;
   return false;
+}
+
+function escapeName(name: string) {
+  return name.toLowerCase().split(" // ")[0]!.split(",")[0]!.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
 function addAll(set: Set<string>, items: string[] | undefined) {
@@ -504,6 +515,13 @@ function usedAndMade(text: string): { used: string[]; made: string[] } {
   if (/rad counter/.test(s)) made.push("rad");
   if (/time counter/.test(s)) made.push("counter.time");
   if (/create .{0,60}token/.test(s)) made.push("token.create");
+  // Creature tokens enter the battlefield and widen the board: Impact Tremors, anthems and sac outlets eat them.
+  if (/create [^.]{0,80}creature tokens?/.test(s)) made.push("creature.enter", "creature.wide");
+  if (ANTHEM.test(s)) used.push("creature.wide");
+  if (/whenever (?:a|another) (?:nontoken )?creature (?:you control )?attacks/.test(s)) used.push("creature.wide");
+  if (/(?:gains?|has|have)\b[^.]{0,25}\bhaste\b|as though (?:it|they|those creatures) had haste/.test(s) && !/^this creature has haste/.test(s)) made.push("haste.grant");
+  // A sac outlet that eats any creature is a payoff for a wide board.
+  if (/sacrifice (?:a|another|x|any number of) (?:nontoken )?creatures?\b/.test(s)) used.push("creature.wide");
   if (/treasure token/.test(s)) made.push("token.treasure", "token.create");
   if (/clue token|investigate/.test(s)) made.push("token.clue", "token.create");
   if (/food token/.test(s)) made.push("token.food", "token.create");
@@ -529,7 +547,7 @@ function usedAndMade(text: string): { used: string[]; made: string[] } {
   if (/you lose life|loses? \d+ life|pay \d+ life/.test(s)) made.push("life.lose");
   if (/deals? .{0,20}damage/.test(s)) made.push("damage");
   if (/counter target spell|counter target activated/.test(s)) made.push("counterspell");
-  if (/destroy all|each (creature|permanent)|exile all/.test(s)) made.push("wipe");
+  if (WIPE.test(s)) made.push("wipe");
   else if (/destroy target|exile target/.test(s) && !FLICKER.test(s) && !/(?:destroy|exile) target [^.]{0,40}you control/.test(s)) {
     made.push("removal");
   }
@@ -691,6 +709,33 @@ export function parseCard(card: CachedCard): Signals {
   }
 
   applyTags(card.tags, { produces, consumes, implicit, roles });
+
+  // Path to Exile / Swords give the *opponent* a land or life. Tagger calls Path "land-ramp"; it isn't yours.
+  if (/(?:its|their) controller (?:may )?search/.test(whole) && !/search your library/.test(whole)) {
+    roles.delete("ramp");
+    roles.delete("tutor");
+    produces.delete("tutor.land");
+  }
+
+  // Self-ETB ("When this creature enters") is value when something re-triggers it (flicker, reanimation),
+  // not a payoff for every token that enters. Keep the two apart.
+  const selfEtb = new RegExp(`^when(?:ever)? (?:this (?:creature|permanent|artifact|enchantment)|${escapeName(card.name)}) enters`, "im").test(whole);
+  const otherEtb = /whenever (?:a|an|another|one or more) [^.,]{0,40}(?:creature|permanent)s? [^.,]{0,30}enters?/.test(whole);
+  if (selfEtb && types.has("creature")) {
+    consumes.add("etb.self");
+    if (!otherEtb) consumes.delete("creature.enter");
+  }
+  if (produces.has("flicker") || /return [^.]{0,80}from (?:your|a|their) graveyard to the battlefield|return (?:it|that card|them) to the battlefield/.test(whole)) {
+    produces.add("etb.self");
+  }
+
+  if ([...produces].some((e) => e.startsWith("counter.") && e !== "counter.any")) produces.add("counter.any");
+  if (types.has("planeswalker")) produces.add("counter.any"); // loyalty counters: proliferate food
+  if (/one or more (?:[+\-\d/]+ )?counters|(?:twice that many|that many plus (?:one|1))[^.]{0,30}counters|additional [^.]{0,20}counter/.test(whole)) {
+    produces.add("counter.any");
+    consumes.add("counter.any");
+  }
+  if (/loyalty abilit/.test(whole)) consumes.add("counter.any");
 
   return { produces, implicit, consumes, types, keywords, roles, tribes };
 }

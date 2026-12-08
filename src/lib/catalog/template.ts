@@ -33,6 +33,10 @@ export function isWinCard(oracle: string, keywords: string[]) {
   if (/you win the game|\byou win\b/.test(text)) return true;
   if (keywords.some((k) => k.toLowerCase() === "infect") || /\binfect\b/.test(text)) return true;
   if (/each opponent mills|target player mills/.test(text)) return true;
+  // Combat and drain finishers: overruns, team-wide double strike, drain engines, extra turns.
+  if (/creatures you control (?:gain [^.]{0,30}trample|get \+x\/\+x)|trample and get \+x\/\+x/.test(text)) return true;
+  if (/each opponent loses (?:\d+|x|that much) life|deals? (?:\d+|x|that much) damage to each opponent/.test(text)) return true;
+  if (/take an extra turn/.test(text)) return true;
   return false;
 }
 
@@ -68,6 +72,13 @@ export function templateOf(deck: Deck, read: EngineRead, lines: DeckLine[]): Tem
   const wipeHave = rows.filter(isWipe).length;
   let winHave = rows.filter((r) => isWinCard(r.card.oracleText, r.card.keywords)).length;
   if (lines.length) winHave += 1;
+  // Counters decks win by making a few creatures enormous and proliferating them.
+  const growers = rows.filter((r) => r.signals.produces.has("counter.plus1")).length;
+  if (read.commander?.produces.has("counter.proliferate") && growers >= 6) winHave += 1;
+  // A real go-wide shell (token makers plus team pumps/drains) closes through the board.
+  const wideMakers = rows.filter((r) => r.signals.produces.has("creature.wide")).length;
+  const widePayoffs = rows.filter((r) => r.signals.consumes.has("creature.wide")).length;
+  if (wideMakers >= 6 && widePayoffs >= 4) winHave += 1;
   if (lanes.includes("voltron") && !noWin) winHave += 1;
 
   let drawWant = low ? 8 : 10;

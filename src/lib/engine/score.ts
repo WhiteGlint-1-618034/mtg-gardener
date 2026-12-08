@@ -83,6 +83,10 @@ export function readDeck(deck: Deck): EngineRead | null {
     .filter((x): x is { e: DeckEntry; c: CachedCard } => !!x.c);
   const commanderCard = lookup(deck.cards, deck.commanderName ?? "");
   const commander = commanderCard ? parseCard(commanderCard) : null;
+  // A commander with a tap ability (Krenko, Urza…) wants haste the turn it lands.
+  if (commander && commanderCard && /\{t\}[^:\n]*:/i.test(commanderCard.oracleText) && !commander.keywords.has("haste")) {
+    commander.consumes.add("haste.grant");
+  }
   const commanderKey = deck.commanderName?.toLowerCase() ?? "";
   const identity = colorIdentityOf(deck.commanderName, deck.cards, entries);
   const soil = analyzeSoil(entries.filter((e) => e.zone !== "sideboard"), deck.cards, deck.format);
@@ -97,6 +101,15 @@ export function readDeck(deck: Deck): EngineRead | null {
     for (const event of commander.produces) produced.set(event, (produced.get(event) ?? 0) + 3);
     for (const event of commander.consumes) consumed.set(event, (consumed.get(event) ?? 0) + 3);
   }
+
+  // The creature type the commander names and the list runs (Krenko → goblin).
+  const commanderText = commanderCard?.oracleText.toLowerCase() ?? "";
+  const commanderTribe =
+    [...tribeCounts.entries()]
+      .filter(([, n]) => n >= 6)
+      .sort((a, b) => b[1] - a[1])
+      .map(([t]) => t)
+      .find((t) => new RegExp(`\\b${t}s?\\b`).test(commanderText)) ?? null;
 
   const payload = new Set<string>();
   for (const event of commander?.consumes ?? []) {
@@ -205,10 +218,20 @@ export function readDeck(deck: Deck): EngineRead | null {
     for (const kw of signals.keywords) {
       if ((keywordCounts.get(kw) ?? 0) >= 4) note(18, `keyword ${kw} is a motif here`);
     }
+    if (commanderTribe && (signals.tribes.has(commanderTribe) || new RegExp(`\\b${commanderTribe}s?\\b`, "i").test(c.oracleText))) {
+      note(60, `${commanderTribe}: the commander counts or rewards them`, true);
+    }
     for (const tribe of signals.tribes) {
       if ((tribeCounts.get(tribe) ?? 0) >= 6) note(40, `${tribe} is a real tribe in this list`);
     }
     if (mentioned.has(c.name.toLowerCase())) note(400, "named by another card here, or names one", true);
+    // Core jobs always earn their slot. Being short on a job adds on top of this; it doesn't replace it.
+    // Without this baseline, Arcane Signet and Rhystic Study scored as dead weight in a healthy deck.
+    if (signals.roles.has("ramp")) note(c.cmc <= 2 ? 45 : 30, c.cmc <= 2 ? "cheap ramp" : "ramp");
+    if (signals.roles.has("draw")) note(35, "card draw");
+    if (signals.roles.has("interaction")) note(signals.produces.has("wipe") ? 40 : 35, signals.produces.has("wipe") ? "board wipe" : "interaction");
+    if (signals.roles.has("protection")) note(25, "protection");
+    if (signals.roles.has("tutor")) note(25, "tutor");
     if (signals.roles.has("draw") && drawN <= 8) note(50, `draw is short (${drawN})`);
     if (signals.roles.has("ramp") && rampN <= 8) note(50, `ramp is short (${rampN})`);
     if (signals.roles.has("interaction") && answerN <= 8) note(40, `interaction is short (${answerN})`);

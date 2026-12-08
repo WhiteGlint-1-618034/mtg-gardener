@@ -12,6 +12,8 @@ export type SigCard = {
   leg: "legal" | "banned";
   rel: string | null;
   prod: string[];
+  /** EDHREC rank from Scryfall (1 = most played); null for unranked cards. */
+  er?: number | null;
   p: string[];
   c: string[];
   i: string[];

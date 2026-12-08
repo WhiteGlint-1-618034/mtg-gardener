@@ -36,6 +36,7 @@ for await (const line of rl) {
     leg: "legal" | "banned";
     rel: string | null;
     prod: string[];
+    er?: number | null;
   };
   const card: CachedCard = {
     oracleId: row.id,
