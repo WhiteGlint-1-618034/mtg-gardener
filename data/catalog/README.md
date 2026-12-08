@@ -13,8 +13,7 @@ Built offline by `scripts/ingest-catalog.py` from:
 | `lines.jsonl`     | Combos ("lines"): the cards involved and what they produce                                                                                                                                                                         |
 
 **`cards.sig.jsonl` goes stale whenever `src/lib/engine/parse.ts` changes.** Re-run
-`scripts/index-signals.ts` after parser work (its paths currently point at `/workspace/…`, the
-App Builder's checkout; adjust before running locally).
+`npm run catalog:signals` after parser work.
 
 The snapshot predates late-2026 sets, so newer cards (e.g. The Guardian of Forever) are missing
 here and come from Scryfall at runtime.

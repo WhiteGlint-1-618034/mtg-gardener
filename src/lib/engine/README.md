@@ -38,19 +38,22 @@ For each card, `readDeck()` adds points when:
 
 A card with no factors at all gets −45, which is how it ends up as a trim candidate.
 
-## Known blind spots
+## Reading more than one use
 
-The parser is regex-first and reads each card for **one** primary use. That's why
-recommendations go wrong: a card that's quietly doing three jobs only gets credit for one (or
-none). `misreads.test.ts` collects concrete cases, for example:
+The parser used to read each card for **one** primary use, so a card quietly doing three jobs
+got credit for one (or none). `misreads.test.ts` pins down the fixes so they stay fixed:
 
-- **The Guardian of Forever** reads as a 0/6 defender with _no_ signals. "Sacrifice another
-  _nontoken_ creature" slips past the sacrifice regex, and "return that card to the battlefield"
-  has no type word, so the ETB re-trigger is lost too. Its protection use (sac in response to
-  exile/removal, back at end step) has no tag at all.
-- **Flicker** (Ephemerate, Momentary Blink, Restoration Angel) reads as _removal_, because
-  "exile target" always means removal to the parser.
-- There's no `protection` role, so Teferi's Protection, Heroic Intervention, Lightning Greaves,
-  Selfless Spirit, Feign Death etc. score as "does nothing for this deck".
+- **The Guardian of Forever** is a sac outlet ("another _nontoken_ creature"), re-triggers ETBs
+  (the card comes back at end step) and is **protection** (sac in response to removal).
+- **Flicker** (Ephemerate, Momentary Blink, Restoration Angel, Conjurer's Closet) produces
+  `flicker` + `creature.enter` and the `protection` role, and is no longer read as removal.
+- A **`protection` role** covers cards that keep your own stuff alive: granting
+  hexproof/indestructible/shroud, phasing out, flicker, or bringing a permanent back after it
+  dies / is exiled / is sacrificed. Self-recursion reminder text (persist, undying) doesn't count.
+  `score.ts` credits it when the list is short on protection, and `judge.ts` treats it as a job.
 
-Any parser change should keep `golden.test.ts` passing (or update the snapshot on purpose).
+Regex will always miss things. The next step is to merge in community function tags (Scryfall
+Tagger) so every card in the catalog, not just ones already pasted, carries its secondary uses.
+
+Any parser change should keep `golden.test.ts` passing (or update the snapshot on purpose), and
+should be followed by `npm run catalog:signals` so the catalog's precomputed signals match.
