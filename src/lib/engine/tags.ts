@@ -28,6 +28,7 @@ const REANIMATE: TagSignals = {
   produces: ["creature.enter", "graveyard.leave"],
   consumes: ["graveyard.creature"],
 };
+const TOKENS: TagSignals = { produces: ["token.create"] };
 
 export const TAG_SIGNALS: Record<string, TagSignals> = {
   // keep your stuff alive
@@ -39,6 +40,7 @@ export const TAG_SIGNALS: Record<string, TagSignals> = {
   "protects-creature": PROTECTION,
   "protects-permanent": PROTECTION,
   phasing: PROTECTION,
+  "regenerates-other": PROTECTION,
   fog: PROTECTION,
   flicker: FLICKER,
   blink: FLICKER,
@@ -48,8 +50,10 @@ export const TAG_SIGNALS: Record<string, TagSignals> = {
   "free-sacrifice-outlet": SAC_OUTLET,
   "sac-outlet": SAC_OUTLET,
   "death-trigger": { consumes: ["creature.die"] },
+  "blood-artist-ability": { consumes: ["creature.die"], produces: ["life.lose", "life.gain"] },
   // ETB value
   "trigger-doubler": { consumes: ["creature.enter"] },
+  "etb-other-creature": { consumes: ["creature.enter"] },
   // interaction
   removal: REMOVAL,
   "creature-removal": REMOVAL,
@@ -74,16 +78,29 @@ export const TAG_SIGNALS: Record<string, TagSignals> = {
   ritual: RAMP,
   "card-advantage": DRAW,
   draw: DRAW,
+  "pure-draw": DRAW,
+  "repeatable-draw": DRAW,
+  "draw-engine": DRAW,
+  cantrip: DRAW,
   tutor: { produces: ["tutor"], roles: ["tutor"] },
   "discard-outlet": { produces: ["discard", "discard.self", "graveyard.card"] },
   loot: { produces: ["draw", "discard", "discard.self", "graveyard.card"] },
   rummage: { produces: ["draw", "discard", "discard.self", "graveyard.card"] },
   // graveyard
   reanimate: REANIMATE,
+  "reanimate-creature": REANIMATE,
+  "mass-reanimation": REANIMATE,
   recursion: { produces: ["graveyard.leave"] },
   "self-mill": { produces: ["mill", "graveyard.card"] },
   mill: { produces: ["mill", "graveyard.card"] },
   // bodies and stuff
+  "repeatable-token-generator": TOKENS,
+  "repeatable-creature-tokens": TOKENS,
+  "repeatable-artifact-tokens": TOKENS,
+  "repeatable-noncreature-tokens": TOKENS,
+  "army-in-a-can": TOKENS,
+  "token-doubler": { consumes: ["token.create"] },
+  "repeatable-treasures": { produces: ["token.treasure", "token.create", "mana"] },
   clone: { produces: ["clone"] },
   "copy-spell": { produces: ["spell.copy"] },
   untapper: { produces: ["untap"] },
@@ -91,6 +108,8 @@ export const TAG_SIGNALS: Record<string, TagSignals> = {
   "extra-turn": { produces: ["extra.turn"] },
   "extra-combat": { produces: ["extra.combat"] },
   "counters-matter": { consumes: ["counter.any"] },
+  "repeatable-proliferate": { produces: ["counter.proliferate"] },
+  "pseudo-proliferate": { produces: ["counter.proliferate"] },
 };
 
 /** Fold Tagger tags into a card's signal sets. Unknown tags are ignored. */
