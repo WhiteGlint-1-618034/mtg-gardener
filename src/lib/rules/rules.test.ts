@@ -4,8 +4,8 @@ import { powerOffBattlefield } from "./apply.ts";
 import { loadRules, rule } from "./corpus.ts";
 
 describe("comprehensive rules", () => {
-  it("indexes the ingested September 2026 rules", () => {
-    const loaded = loadRules();
+  it("indexes the ingested September 2026 rules", async () => {
+    const loaded = await loadRules();
     assert.match(loaded.effective, /September 25, 2026/);
     assert.ok(loaded.rules.size > 2500);
     assert.match(rule("113.6") ?? "", /only while that object is on the battlefield/);

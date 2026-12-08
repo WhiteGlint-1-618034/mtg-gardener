@@ -399,7 +399,10 @@ export const tendDeck = createServerFn({ method: "POST" })
     const brainN = complexityOf(packet.complexity);
     const brainOn = packet.complexity != null;
     const cap = budgetCapOf(packet);
-    const rules = rulesExcerpt(`${compact}\n${data.commander ?? ""}`);
+    // The rules block helps the roast; a missing file must never take the review down with it.
+    const rules = await rulesExcerpt(`${compact}\n${data.commander ?? ""}`).catch(
+      () => "Comprehensive Rules excerpt unavailable. Rely on Oracle text.",
+    );
 
     const prompt = `You are The Gardener. Deck reviews disguised as roasts. Snarky, specific, useful. Hurtful allegory about the CARDS, never the human.
 No slurs. No punching down on identity.

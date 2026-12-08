@@ -1,6 +1,4 @@
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { readDataFile } from "../server/data-files";
 
 export type RuleEntry = { id: string; text: string };
 
@@ -17,24 +15,25 @@ export function indexRules(raw: string): Map<string, string> {
   return rules;
 }
 
-export function loadRules() {
+export async function loadRules() {
   if (cache) return cache;
-  const path = join(dirname(fileURLToPath(import.meta.url)), "../../../data/rules/MagicCompRules.txt");
-  const raw = readFileSync(path, "utf8");
+  const raw = await readDataFile("rules/MagicCompRules.txt");
+  if (!raw) throw new Error("data/rules/MagicCompRules.txt is missing");
   const effective = raw.match(/effective as of ([^.]+)\./)?.[1] ?? "unknown";
   cache = { effective, rules: indexRules(raw) };
   return cache;
 }
 
+/** Call after `await loadRules()`. */
 export function rule(id: string): string | null {
-  return loadRules().rules.get(id) ?? null;
+  return cache?.rules.get(id) ?? null;
 }
 
 const CORE = ["101.1", "113.6", "113.6a", "208.3", "404.2", "604.3", "604.3a", "613.4a", "613.4c", "707.2", "707.9d", "903.3", "903.4", "903.5a", "903.8", "903.9a", "903.10a"];
 
 /** Sections the list actually bumps into. The file is the authority; this is the consult. */
-export function rulesExcerpt(oracleBlob: string): string {
-  const { effective, rules } = loadRules();
+export async function rulesExcerpt(oracleBlob: string): Promise<string> {
+  const { effective, rules } = await loadRules();
   const blob = oracleBlob.toLowerCase();
   const ids = [...CORE];
   if (/copy|becomes a copy/.test(blob)) ids.push("707.9", "707.9a", "707.9b");

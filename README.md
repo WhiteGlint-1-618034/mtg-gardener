@@ -36,6 +36,11 @@ to `main` does not update it.** The flow is:
 2. Pull them into the Grok App Builder workspace.
 3. Publish from Grok.
 
+Server code that needs files from `data/` (rules text, card catalog) must read them through
+`src/lib/server/data-files.ts`. The deployed build doesn't ship the `data/` folder, so that
+helper has Vite bundle those files into the server; a plain `readFileSync` works in dev and
+then fails live with `ENOENT`.
+
 ## How a deck gets read
 
 ```

@@ -1,23 +1,23 @@
-import { createReadStream, existsSync } from "node:fs";
-import { createInterface } from "node:readline";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { readDataFile } from "../server/data-files";
 import type { Catalog, Line, SigCard } from "./types";
 
-const built = join(dirname(fileURLToPath(import.meta.url)), "../../../data/catalog/built");
-
 async function linesOf(file: string, optional = false): Promise<string[]> {
-  const out: string[] = [];
-  if (optional && !existsSync(join(built, file))) return out;
-  const rl = createInterface({ input: createReadStream(join(built, file)), crlfDelay: Infinity });
-  for await (const line of rl) if (line) out.push(line);
-  return out;
+  const raw = await readDataFile(`catalog/built/${file}`);
+  if (raw === null) {
+    if (optional) return [];
+    throw new Error(`data/catalog/built/${file} is missing`);
+  }
+  return raw.split(/\r?\n/).filter(Boolean);
 }
 
 let pending: Promise<Catalog> | null = null;
 
 export function loadCatalog(): Promise<Catalog> {
-  if (!pending) pending = read();
+  if (!pending)
+    pending = read().catch((err) => {
+      pending = null; // let the next request retry
+      throw err;
+    });
   return pending;
 }
 
