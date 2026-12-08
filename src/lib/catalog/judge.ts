@@ -78,6 +78,7 @@ export function jobsOf(signals: Pick<Signals, "produces" | "consumes" | "implici
   if (signals.roles.has("draw")) jobs.push("draw");
   if (signals.roles.has("ramp")) jobs.push("ramp");
   if (signals.roles.has("interaction")) jobs.push("interaction");
+  if (signals.roles.has("protection")) jobs.push("protection");
   return jobs;
 }
 

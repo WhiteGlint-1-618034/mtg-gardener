@@ -1,10 +1,12 @@
 import { createReadStream, createWriteStream } from "node:fs";
 import { createInterface } from "node:readline";
+import { fileURLToPath } from "node:url";
 import { parseCard } from "../src/lib/engine/parse.ts";
 import type { CachedCard } from "../src/lib/types.ts";
 
-const src = "/workspace/data/catalog/built/cards.jsonl";
-const dst = createWriteStream("/workspace/data/catalog/built/cards.sig.jsonl");
+const built = fileURLToPath(new URL("../data/catalog/built/", import.meta.url));
+const src = `${built}cards.jsonl`;
+const dst = createWriteStream(`${built}cards.sig.jsonl`);
 
 const rl = createInterface({ input: createReadStream(src), crlfDelay: Infinity });
 let n = 0;

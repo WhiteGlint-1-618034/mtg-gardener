@@ -134,6 +134,7 @@ export function readDeck(deck: Deck): EngineRead | null {
   const drawN = roleCount("draw");
   const rampN = roleCount("ramp");
   const answerN = roleCount("interaction");
+  const shieldN = roleCount("protection");
 
   const rows: EngineRow[] = [];
   for (const { e, c } of packed) {
@@ -211,6 +212,7 @@ export function readDeck(deck: Deck): EngineRead | null {
     if (signals.roles.has("draw") && drawN <= 8) note(50, `draw is short (${drawN})`);
     if (signals.roles.has("ramp") && rampN <= 8) note(50, `ramp is short (${rampN})`);
     if (signals.roles.has("interaction") && answerN <= 8) note(40, `interaction is short (${answerN})`);
+    if (signals.roles.has("protection") && shieldN <= 5) note(35, `protection is short (${shieldN}): this keeps your key pieces alive`);
     if (signals.produces.has("mana.fast")) note(80, "fast mana, not a signet", true);
     const wantsBodies =
       !!commander?.consumes.has("graveyard.creature") || !!commander?.consumes.has("creature.power.graveyard");

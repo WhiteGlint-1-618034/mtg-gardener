@@ -369,6 +369,40 @@ const KEYWORD_LINKS: Record<string, { produces?: string[]; consumes?: string[]; 
   specialize: { produces: ["color.change"] },
 };
 
+/** Exile your own permanent, then bring it straight back (Ephemerate, Restoration Angel, Conjurer's Closet). */
+const FLICKER =
+  /exile (?:up to \w+ )?(?:another )?target [^.]{0,40}you control,? (?:then|and) return (?:it|that card|them|those cards) to the battlefield/;
+
+/** "Return that card / it to the battlefield" names no type, so borrow one from the rest of the line. */
+const RETURN_UNTYPED = /return (?:it|that card|them|those cards) to the battlefield/;
+
+const SHIELD = /\b(?:hexproof|indestructible|shroud|protection)\b/;
+
+/**
+ * Cards that keep your own stuff alive: grant hexproof/indestructible/shroud, phase out,
+ * flicker, or bring a permanent back after it dies, is exiled, or is sacrificed.
+ */
+function protects(text: string, name: string, produces: Set<string>): boolean {
+  if (produces.has("flicker")) return true;
+  // Reminder text (persist, undying, earthbend…) describes the card itself, not what it protects.
+  const whole = text.replace(/\([^)]*\)/g, "");
+  const self = [name.toLowerCase(), name.toLowerCase().split(/[,/]/)[0]!.trim()];
+  if (/protection from everything/.test(whole)) return true;
+  for (const m of whole.matchAll(/(?:you control|(?:equipped|enchanted|target) (?:creature|permanent))[^.]{0,30}?\b(?:gains?|has|have)\b([^.]{0,40})/g)) {
+    if (SHIELD.test(m[1] ?? "")) return true;
+  }
+  if (/\bphases? out\b/.test(whole) && /you control/.test(whole)) return true;
+  for (const m of whole.matchAll(/([^.,:]{0,60}?) (?:dies|is put into exile|is exiled)[^.]{0,40}return (?:it|that card)[^.]{0,20} to the battlefield/g)) {
+    const subject = (m[1] ?? "").replace(/^[\s\S]*\b(?:when|whenever)\s+/, "").trim();
+    if (/dealt damage by/.test(subject)) continue; // steals the other player's creature, protects nothing
+    if (/^this\b/.test(subject) && !/"/.test(m[0])) continue;
+    if (self.some((n) => n && subject.startsWith(n))) continue;
+    return true;
+  }
+  if (/sacrifice another [^:]{0,40}:[^.]{0,20}return that card to the battlefield/.test(whole)) return true;
+  return false;
+}
+
 function addAll(set: Set<string>, items: string[] | undefined) {
   for (const item of items ?? []) set.add(item);
 }
@@ -447,7 +481,7 @@ function usedAndMade(text: string): { used: string[]; made: string[] } {
   if (/into (your |a |their |the )?graveyard|put into (your |a )?graveyard/.test(s) || /\bdies\b/.test(s) || /\bdestroy\b/.test(s)) {
     made.push(type ? `graveyard.${type}` : "graveyard.enter");
   }
-  const sac = s.match(/sacrifice (?:an? |another )?(artifact|creature|enchantment|land|permanent|token|blood|clue|food|treasure)/);
+  const sac = s.match(/sacrifice (?:an? |another )?(?:non[a-z]+ )?(artifact|creature|enchantment|land|permanent|token|blood|clue|food|treasure)/);
   if (sac?.[1]) made.push(`sacrifice.${sac[1]}`, `graveyard.${sac[1]}`);
   else if (/sacrifice (?:a |another )?permanent/.test(s)) made.push("sacrifice.permanent", "graveyard.permanent");
   if (/onto the battlefield|to the battlefield/.test(s) && type && type !== "spell") made.push(`${type}.enter`);
@@ -495,7 +529,10 @@ function usedAndMade(text: string): { used: string[]; made: string[] } {
   if (/deals? .{0,20}damage/.test(s)) made.push("damage");
   if (/counter target spell|counter target activated/.test(s)) made.push("counterspell");
   if (/destroy all|each (creature|permanent)|exile all/.test(s)) made.push("wipe");
-  else if (/destroy target|exile target/.test(s)) made.push("removal");
+  else if (/destroy target|exile target/.test(s) && !FLICKER.test(s) && !/(?:destroy|exile) target [^.]{0,40}you control/.test(s)) {
+    made.push("removal");
+  }
+  if (FLICKER.test(s)) made.push("flicker", "creature.enter");
   if (/extra turn/.test(s)) made.push("extra.turn");
   if (/additional combat/.test(s)) made.push("extra.combat");
   if (/copy (target |that |a )?(instant|sorcery|spell)/.test(s)) made.push("spell.copy");
@@ -606,6 +643,12 @@ export function parseCard(card: CachedCard): Signals {
   }
 
   const whole = canonicalize(card.oracleText);
+  for (const line of whole.split("\n")) {
+    if (!RETURN_UNTYPED.test(line)) continue;
+    const type = firstType(line);
+    if (type && !["spell", "token", "land"].includes(type)) produces.add(`${type}.enter`);
+  }
+  if (protects(whole, card.name, produces)) roles.add("protection");
   if (/enchant [^\n]*graveyard/.test(whole) && /return enchanted/.test(whole)) {
     produces.add("graveyard.leave");
     const enchanted = firstType(whole.match(/enchant [^\n]*/)?.[0] ?? "");

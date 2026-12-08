@@ -1,0 +1,675 @@
+[
+ {
+  "n": "Animate Dead",
+  "t": "Enchantment — Aura",
+  "o": "Enchant creature card in a graveyard\nWhen this Aura enters, if it's on the battlefield, it loses \"enchant creature card in a graveyard\" and gains \"enchant creature put onto the battlefield with this Aura.\" Return enchanted creature card to the battlefield under your control and attach this Aura to it. When this Aura leaves the battlefield, that creature's controller sacrifices it.\nEnchanted creature gets -1/-0.",
+  "ci": [
+   "B"
+  ],
+  "cmc": 2.0,
+  "mc": "{1}{B}",
+  "kw": [
+   "Enchant"
+  ],
+  "pw": null,
+  "tu": null
+ },
+ {
+  "n": "Arcane Signet",
+  "t": "Artifact",
+  "o": "{T}: Add one mana of any color in your commander's color identity.",
+  "ci": [],
+  "cmc": 2.0,
+  "mc": "{2}",
+  "kw": [],
+  "pw": null,
+  "tu": null
+ },
+ {
+  "n": "Ashnod's Altar",
+  "t": "Artifact",
+  "o": "Sacrifice a creature: Add {C}{C}.",
+  "ci": [],
+  "cmc": 3.0,
+  "mc": "{3}",
+  "kw": [],
+  "pw": null,
+  "tu": null
+ },
+ {
+  "n": "Avenger of Zendikar",
+  "t": "Creature — Elemental",
+  "o": "When this creature enters, create a 0/1 green Plant creature token for each land you control.\nLandfall — Whenever a land you control enters, you may put a +1/+1 counter on each Plant creature you control.",
+  "ci": [
+   "G"
+  ],
+  "cmc": 7.0,
+  "mc": "{5}{G}{G}",
+  "kw": [
+   "Landfall"
+  ],
+  "pw": "5",
+  "tu": "5"
+ },
+ {
+  "n": "Blood Artist",
+  "t": "Creature — Vampire",
+  "o": "Whenever this creature or another creature dies, target player loses 1 life and you gain 1 life.",
+  "ci": [
+   "B"
+  ],
+  "cmc": 2.0,
+  "mc": "{1}{B}",
+  "kw": [],
+  "pw": "0",
+  "tu": "1"
+ },
+ {
+  "n": "Bojuka Bog",
+  "t": "Land",
+  "o": "This land enters tapped.\nWhen this land enters, exile target player's graveyard.\n{T}: Add {B}.",
+  "ci": [
+   "B"
+  ],
+  "cmc": 0,
+  "mc": "",
+  "kw": [],
+  "pw": null,
+  "tu": null
+ },
+ {
+  "n": "Brainstorm",
+  "t": "Instant",
+  "o": "Draw three cards, then put two cards from your hand on top of your library in any order.",
+  "ci": [
+   "U"
+  ],
+  "cmc": 1.0,
+  "mc": "{U}",
+  "kw": [],
+  "pw": null,
+  "tu": null
+ },
+ {
+  "n": "Clever Concealment",
+  "t": "Instant",
+  "o": "Convoke (Your creatures can help cast this spell. Each creature you tap while casting this spell pays for {1} or one mana of that creature's color.)\nAny number of target nonland permanents you control phase out. (Treat them and anything attached to them as though they don't exist until your next turn.)",
+  "ci": [
+   "W"
+  ],
+  "cmc": 4.0,
+  "mc": "{2}{W}{W}",
+  "kw": [
+   "Convoke"
+  ],
+  "pw": null,
+  "tu": null
+ },
+ {
+  "n": "Command Tower",
+  "t": "Land",
+  "o": "{T}: Add one mana of any color in your commander's color identity.",
+  "ci": [],
+  "cmc": 0,
+  "mc": "",
+  "kw": [],
+  "pw": null,
+  "tu": null
+ },
+ {
+  "n": "Conjurer's Closet",
+  "t": "Artifact",
+  "o": "At the beginning of your end step, you may exile target creature you control, then return that card to the battlefield under your control.",
+  "ci": [],
+  "cmc": 5.0,
+  "mc": "{5}",
+  "kw": [],
+  "pw": null,
+  "tu": null
+ },
+ {
+  "n": "Counterspell",
+  "t": "Instant",
+  "o": "Counter target spell.",
+  "ci": [
+   "U"
+  ],
+  "cmc": 2.0,
+  "mc": "{U}{U}",
+  "kw": [],
+  "pw": null,
+  "tu": null
+ },
+ {
+  "n": "Craterhoof Behemoth",
+  "t": "Creature — Beast",
+  "o": "Haste\nWhen this creature enters, creatures you control gain trample and get +X/+X until end of turn, where X is the number of creatures you control.",
+  "ci": [
+   "G"
+  ],
+  "cmc": 8.0,
+  "mc": "{5}{G}{G}{G}",
+  "kw": [
+   "Haste"
+  ],
+  "pw": "5",
+  "tu": "5"
+ },
+ {
+  "n": "Cultivate",
+  "t": "Sorcery",
+  "o": "Search your library for up to two basic land cards, reveal those cards, put one onto the battlefield tapped and the other into your hand, then shuffle.",
+  "ci": [
+   "G"
+  ],
+  "cmc": 3.0,
+  "mc": "{2}{G}",
+  "kw": [],
+  "pw": null,
+  "tu": null
+ },
+ {
+  "n": "Cyclonic Rift",
+  "t": "Instant",
+  "o": "Return target nonland permanent you don't control to its owner's hand.\nOverload {6}{U} (You may cast this spell for its overload cost. If you do, change \"target\" in its text to \"each.\")",
+  "ci": [
+   "U"
+  ],
+  "cmc": 2.0,
+  "mc": "{1}{U}",
+  "kw": [
+   "Overload"
+  ],
+  "pw": null,
+  "tu": null
+ },
+ {
+  "n": "Deadly Rollick",
+  "t": "Instant",
+  "o": "If you control a commander, you may cast this spell without paying its mana cost.\nExile target creature.",
+  "ci": [
+   "B"
+  ],
+  "cmc": 4.0,
+  "mc": "{3}{B}",
+  "kw": [],
+  "pw": null,
+  "tu": null
+ },
+ {
+  "n": "Demonic Tutor",
+  "t": "Sorcery",
+  "o": "Search your library for a card, put that card into your hand, then shuffle.",
+  "ci": [
+   "B"
+  ],
+  "cmc": 2.0,
+  "mc": "{1}{B}",
+  "kw": [],
+  "pw": null,
+  "tu": null
+ },
+ {
+  "n": "Dockside Extortionist",
+  "t": "Creature — Goblin Pirate",
+  "o": "When this creature enters, create X Treasure tokens, where X is the number of artifacts and enchantments your opponents control. (Treasure tokens are artifacts with \"{T}, Sacrifice this token: Add one mana of any color.\")",
+  "ci": [
+   "R"
+  ],
+  "cmc": 2.0,
+  "mc": "{1}{R}",
+  "kw": [
+   "Treasure"
+  ],
+  "pw": "1",
+  "tu": "2"
+ },
+ {
+  "n": "Doubling Season",
+  "t": "Enchantment",
+  "o": "If an effect would create one or more tokens under your control, it creates twice that many of those tokens instead.\nIf an effect would put one or more counters on a permanent you control, it puts twice that many of those counters on that permanent instead.",
+  "ci": [
+   "G"
+  ],
+  "cmc": 5.0,
+  "mc": "{4}{G}",
+  "kw": [],
+  "pw": null,
+  "tu": null
+ },
+ {
+  "n": "Entomb",
+  "t": "Instant",
+  "o": "Search your library for a card, put that card into your graveyard, then shuffle.",
+  "ci": [
+   "B"
+  ],
+  "cmc": 1.0,
+  "mc": "{B}",
+  "kw": [],
+  "pw": null,
+  "tu": null
+ },
+ {
+  "n": "Ephemerate",
+  "t": "Instant",
+  "o": "Exile target creature you control, then return it to the battlefield under its owner's control.\nRebound (If you cast this spell from your hand, exile it as it resolves. At the beginning of your next upkeep, you may cast this card from exile without paying its mana cost.)",
+  "ci": [
+   "W"
+  ],
+  "cmc": 1.0,
+  "mc": "{W}",
+  "kw": [
+   "Rebound"
+  ],
+  "pw": null,
+  "tu": null
+ },
+ {
+  "n": "Eternal Witness",
+  "t": "Creature — Human Shaman",
+  "o": "When this creature enters, you may return target card from your graveyard to your hand.",
+  "ci": [
+   "G"
+  ],
+  "cmc": 3.0,
+  "mc": "{1}{G}{G}",
+  "kw": [],
+  "pw": "2",
+  "tu": "1"
+ },
+ {
+  "n": "Evolving Wilds",
+  "t": "Land",
+  "o": "{T}, Sacrifice this land: Search your library for a basic land card, put it onto the battlefield tapped, then shuffle.",
+  "ci": [],
+  "cmc": 0,
+  "mc": "",
+  "kw": [],
+  "pw": null,
+  "tu": null
+ },
+ {
+  "n": "Fabled Passage",
+  "t": "Land",
+  "o": "{T}, Sacrifice this land: Search your library for a basic land card, put it onto the battlefield tapped, then shuffle. Then if you control four or more lands, untap that land.",
+  "ci": [],
+  "cmc": 0,
+  "mc": "",
+  "kw": [],
+  "pw": null,
+  "tu": null
+ },
+ {
+  "n": "Feign Death",
+  "t": "Instant",
+  "o": "Until end of turn, target creature gains \"When this creature dies, return it to the battlefield tapped under its owner's control with a +1/+1 counter on it.\"",
+  "ci": [
+   "B"
+  ],
+  "cmc": 1.0,
+  "mc": "{B}",
+  "kw": [],
+  "pw": null,
+  "tu": null
+ },
+ {
+  "n": "Flawless Maneuver",
+  "t": "Instant",
+  "o": "If you control a commander, you may cast this spell without paying its mana cost.\nCreatures you control gain indestructible until end of turn.",
+  "ci": [
+   "W"
+  ],
+  "cmc": 3.0,
+  "mc": "{2}{W}",
+  "kw": [],
+  "pw": null,
+  "tu": null
+ },
+ {
+  "n": "Heroic Intervention",
+  "t": "Instant",
+  "o": "Permanents you control gain hexproof and indestructible until end of turn.",
+  "ci": [
+   "G"
+  ],
+  "cmc": 2.0,
+  "mc": "{1}{G}",
+  "kw": [],
+  "pw": null,
+  "tu": null
+ },
+ {
+  "n": "Kaya's Ghostform",
+  "t": "Enchantment — Aura",
+  "o": "Enchant creature or planeswalker you control\nWhen enchanted permanent dies or is put into exile, return that card to the battlefield under your control.",
+  "ci": [
+   "B"
+  ],
+  "cmc": 1.0,
+  "mc": "{B}",
+  "kw": [
+   "Enchant"
+  ],
+  "pw": null,
+  "tu": null
+ },
+ {
+  "n": "Krark-Clan Ironworks",
+  "t": "Artifact",
+  "o": "Sacrifice an artifact: Add {C}{C}.",
+  "ci": [],
+  "cmc": 4.0,
+  "mc": "{4}",
+  "kw": [],
+  "pw": null,
+  "tu": null
+ },
+ {
+  "n": "Lightning Greaves",
+  "t": "Artifact — Equipment",
+  "o": "Equipped creature has haste and shroud. (It can't be the target of spells or abilities.)\nEquip {0}",
+  "ci": [],
+  "cmc": 2.0,
+  "mc": "{2}",
+  "kw": [
+   "Equip"
+  ],
+  "pw": null,
+  "tu": null
+ },
+ {
+  "n": "Malakir Rebirth // Malakir Mire",
+  "t": "Instant // Land",
+  "o": "Choose target creature. You lose 2 life. Until end of turn, that creature gains \"When this creature dies, return it to the battlefield tapped under its owner's control.\"\n//\nThis land enters tapped.\n{T}: Add {B}.",
+  "ci": [
+   "B"
+  ],
+  "cmc": 1.0,
+  "mc": "",
+  "kw": [],
+  "pw": null,
+  "tu": null
+ },
+ {
+  "n": "Mirage Mirror",
+  "t": "Artifact",
+  "o": "{2}: This artifact becomes a copy of target artifact, creature, enchantment, or land until end of turn.",
+  "ci": [],
+  "cmc": 3.0,
+  "mc": "{3}",
+  "kw": [],
+  "pw": null,
+  "tu": null
+ },
+ {
+  "n": "Momentary Blink",
+  "t": "Instant",
+  "o": "Exile target creature you control, then return it to the battlefield under its owner's control.\nFlashback {3}{U} (You may cast this card from your graveyard for its flashback cost. Then exile it.)",
+  "ci": [
+   "U",
+   "W"
+  ],
+  "cmc": 2.0,
+  "mc": "{1}{W}",
+  "kw": [
+   "Flashback"
+  ],
+  "pw": null,
+  "tu": null
+ },
+ {
+  "n": "Mystic Remora",
+  "t": "Enchantment",
+  "o": "Cumulative upkeep {1} (At the beginning of your upkeep, put an age counter on this permanent, then sacrifice it unless you pay its upkeep cost for each age counter on it.)\nWhenever an opponent casts a noncreature spell, you may draw a card unless that player pays {4}.",
+  "ci": [
+   "U"
+  ],
+  "cmc": 1.0,
+  "mc": "{U}",
+  "kw": [
+   "Cumulative upkeep"
+  ],
+  "pw": null,
+  "tu": null
+ },
+ {
+  "n": "Panharmonicon",
+  "t": "Artifact",
+  "o": "If an artifact or creature entering causes a triggered ability of a permanent you control to trigger, that ability triggers an additional time.",
+  "ci": [],
+  "cmc": 4.0,
+  "mc": "{4}",
+  "kw": [],
+  "pw": null,
+  "tu": null
+ },
+ {
+  "n": "Path to Exile",
+  "t": "Instant",
+  "o": "Exile target creature. Its controller may search their library for a basic land card, put that card onto the battlefield tapped, then shuffle.",
+  "ci": [
+   "W"
+  ],
+  "cmc": 1.0,
+  "mc": "{W}",
+  "kw": [],
+  "pw": null,
+  "tu": null
+ },
+ {
+  "n": "Reanimate",
+  "t": "Sorcery",
+  "o": "Put target creature card from a graveyard onto the battlefield under your control. You lose life equal to that card's mana value.",
+  "ci": [
+   "B"
+  ],
+  "cmc": 1.0,
+  "mc": "{B}",
+  "kw": [],
+  "pw": null,
+  "tu": null
+ },
+ {
+  "n": "Restoration Angel",
+  "t": "Creature — Angel",
+  "o": "Flash\nFlying\nWhen this creature enters, you may exile target non-Angel creature you control, then return that card to the battlefield under your control.",
+  "ci": [
+   "W"
+  ],
+  "cmc": 4.0,
+  "mc": "{3}{W}",
+  "kw": [
+   "Flying",
+   "Flash"
+  ],
+  "pw": "3",
+  "tu": "4"
+ },
+ {
+  "n": "Rhystic Study",
+  "t": "Enchantment",
+  "o": "Whenever an opponent casts a spell, you may draw a card unless that player pays {1}.",
+  "ci": [
+   "U"
+  ],
+  "cmc": 3.0,
+  "mc": "{2}{U}",
+  "kw": [],
+  "pw": null,
+  "tu": null
+ },
+ {
+  "n": "Sakura-Tribe Elder",
+  "t": "Creature — Snake Shaman",
+  "o": "Sacrifice this creature: Search your library for a basic land card, put that card onto the battlefield tapped, then shuffle.",
+  "ci": [
+   "G"
+  ],
+  "cmc": 2.0,
+  "mc": "{1}{G}",
+  "kw": [],
+  "pw": "1",
+  "tu": "1"
+ },
+ {
+  "n": "Selfless Spirit",
+  "t": "Creature — Spirit Cleric",
+  "o": "Flying\nSacrifice this creature: Creatures you control gain indestructible until end of turn.",
+  "ci": [
+   "W"
+  ],
+  "cmc": 2.0,
+  "mc": "{1}{W}",
+  "kw": [
+   "Flying"
+  ],
+  "pw": "2",
+  "tu": "1"
+ },
+ {
+  "n": "Settle the Wreckage",
+  "t": "Instant",
+  "o": "Exile all attacking creatures target player controls. That player may search their library for that many basic land cards, put those cards onto the battlefield tapped, then shuffle.",
+  "ci": [
+   "W"
+  ],
+  "cmc": 4.0,
+  "mc": "{2}{W}{W}",
+  "kw": [],
+  "pw": null,
+  "tu": null
+ },
+ {
+  "n": "Skullclamp",
+  "t": "Artifact — Equipment",
+  "o": "Equipped creature gets +1/-1.\nWhenever equipped creature dies, draw two cards.\nEquip {1}",
+  "ci": [],
+  "cmc": 1.0,
+  "mc": "{1}",
+  "kw": [
+   "Equip"
+  ],
+  "pw": null,
+  "tu": null
+ },
+ {
+  "n": "Smothering Tithe",
+  "t": "Enchantment",
+  "o": "Whenever an opponent draws a card, that player may pay {2}. If the player doesn't, you create a Treasure token. (It's an artifact with \"{T}, Sacrifice this token: Add one mana of any color.\")",
+  "ci": [
+   "W"
+  ],
+  "cmc": 4.0,
+  "mc": "{3}{W}",
+  "kw": [
+   "Treasure"
+  ],
+  "pw": null,
+  "tu": null
+ },
+ {
+  "n": "Sol Ring",
+  "t": "Artifact",
+  "o": "{T}: Add {C}{C}.",
+  "ci": [],
+  "cmc": 1.0,
+  "mc": "{1}",
+  "kw": [],
+  "pw": null,
+  "tu": null
+ },
+ {
+  "n": "Spore Frog",
+  "t": "Creature — Frog",
+  "o": "Sacrifice this creature: Prevent all combat damage that would be dealt this turn.",
+  "ci": [
+   "G"
+  ],
+  "cmc": 1.0,
+  "mc": "{G}",
+  "kw": [],
+  "pw": "1",
+  "tu": "1"
+ },
+ {
+  "n": "Swords to Plowshares",
+  "t": "Instant",
+  "o": "Exile target creature. Its controller gains life equal to its power.",
+  "ci": [
+   "W"
+  ],
+  "cmc": 1.0,
+  "mc": "{W}",
+  "kw": [],
+  "pw": null,
+  "tu": null
+ },
+ {
+  "n": "Teferi's Protection",
+  "t": "Instant",
+  "o": "Until your next turn, your life total can't change and you gain protection from everything. All permanents you control phase out. (While they're phased out, they're treated as though they don't exist. They phase in before you untap during your untap step.)\nExile Teferi's Protection.",
+  "ci": [
+   "W"
+  ],
+  "cmc": 3.0,
+  "mc": "{2}{W}",
+  "kw": [],
+  "pw": null,
+  "tu": null
+ },
+ {
+  "n": "The Guardian of Forever",
+  "t": "Legendary Artifact Creature — Construct",
+  "o": "Defender\n{4}, Sacrifice another nontoken creature: Return that card to the battlefield under its owner's control at the beginning of the next end step.",
+  "ci": [],
+  "cmc": 3.0,
+  "mc": "{3}",
+  "kw": [
+   "Defender"
+  ],
+  "pw": "0",
+  "tu": "6"
+ },
+ {
+  "n": "Viscera Seer",
+  "t": "Creature — Vampire Wizard",
+  "o": "Sacrifice a creature: Scry 1. (Look at the top card of your library. You may put that card on the bottom.)",
+  "ci": [
+   "B"
+  ],
+  "cmc": 1.0,
+  "mc": "{B}",
+  "kw": [
+   "Scry"
+  ],
+  "pw": "1",
+  "tu": "1"
+ },
+ {
+  "n": "Wrath of God",
+  "t": "Sorcery",
+  "o": "Destroy all creatures. They can't be regenerated.",
+  "ci": [
+   "W"
+  ],
+  "cmc": 4.0,
+  "mc": "{2}{W}{W}",
+  "kw": [],
+  "pw": null,
+  "tu": null
+ },
+ {
+  "n": "Zulaport Cutthroat",
+  "t": "Creature — Human Rogue Ally",
+  "o": "Whenever this creature or another creature you control dies, each opponent loses 1 life and you gain 1 life.",
+  "ci": [
+   "B"
+  ],
+  "cmc": 2.0,
+  "mc": "{1}{B}",
+  "kw": [],
+  "pw": "1",
+  "tu": "1"
+ }
+]

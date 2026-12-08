@@ -1,0 +1,1046 @@
+{
+ "Animate Dead": {
+  "produces": [
+   "aura.attach",
+   "creature.enter",
+   "graveyard.leave"
+  ],
+  "consumes": [
+   "graveyard.creature",
+   "graveyard.leave"
+  ],
+  "implicit": [
+   "be.aura",
+   "be.enchantment",
+   "power.battlefield.only"
+  ],
+  "roles": [],
+  "types": [
+   "enchantment"
+  ],
+  "keywords": [
+   "enchant"
+  ],
+  "tribes": [
+   "aura"
+  ]
+ },
+ "Arcane Signet": {
+  "produces": [
+   "mana"
+  ],
+  "consumes": [],
+  "implicit": [
+   "be.artifact"
+  ],
+  "roles": [
+   "ramp"
+  ],
+  "types": [
+   "artifact"
+  ],
+  "keywords": [],
+  "tribes": []
+ },
+ "Ashnod's Altar": {
+  "produces": [
+   "graveyard.creature",
+   "mana",
+   "sacrifice.creature"
+  ],
+  "consumes": [],
+  "implicit": [
+   "be.artifact"
+  ],
+  "roles": [
+   "ramp"
+  ],
+  "types": [
+   "artifact"
+  ],
+  "keywords": [],
+  "tribes": []
+ },
+ "Avenger of Zendikar": {
+  "produces": [
+   "counter.plus1",
+   "creature.enter",
+   "token.create"
+  ],
+  "consumes": [
+   "creature.enter",
+   "land.enter"
+  ],
+  "implicit": [
+   "be.creature",
+   "creature.power.graveyard",
+   "creature.power4"
+  ],
+  "roles": [],
+  "types": [
+   "creature"
+  ],
+  "keywords": [
+   "landfall"
+  ],
+  "tribes": [
+   "elemental"
+  ]
+ },
+ "Blood Artist": {
+  "produces": [
+   "life.gain",
+   "life.lose"
+  ],
+  "consumes": [
+   "creature.die",
+   "graveyard.creature"
+  ],
+  "implicit": [
+   "be.creature"
+  ],
+  "roles": [],
+  "types": [
+   "creature"
+  ],
+  "keywords": [],
+  "tribes": [
+   "vampire"
+  ]
+ },
+ "Bojuka Bog": {
+  "produces": [
+   "land.enter",
+   "removal"
+  ],
+  "consumes": [
+   "land.enter"
+  ],
+  "implicit": [
+   "land.enter"
+  ],
+  "roles": [
+   "interaction"
+  ],
+  "types": [
+   "land"
+  ],
+  "keywords": [],
+  "tribes": []
+ },
+ "Brainstorm": {
+  "produces": [
+   "draw"
+  ],
+  "consumes": [],
+  "implicit": [
+   "cast.instant",
+   "spell.cast"
+  ],
+  "roles": [
+   "draw"
+  ],
+  "types": [
+   "instant"
+  ],
+  "keywords": [],
+  "tribes": []
+ },
+ "Clever Concealment": {
+  "produces": [
+   "wipe"
+  ],
+  "consumes": [
+   "creature.tap",
+   "spell.cast"
+  ],
+  "implicit": [
+   "cast.instant",
+   "spell.cast"
+  ],
+  "roles": [
+   "interaction",
+   "protection"
+  ],
+  "types": [
+   "instant"
+  ],
+  "keywords": [
+   "convoke"
+  ],
+  "tribes": []
+ },
+ "Command Tower": {
+  "produces": [],
+  "consumes": [],
+  "implicit": [
+   "land.enter"
+  ],
+  "roles": [],
+  "types": [
+   "land"
+  ],
+  "keywords": [],
+  "tribes": []
+ },
+ "Conjurer's Closet": {
+  "produces": [
+   "creature.enter",
+   "flicker"
+  ],
+  "consumes": [],
+  "implicit": [
+   "be.artifact"
+  ],
+  "roles": [
+   "protection"
+  ],
+  "types": [
+   "artifact"
+  ],
+  "keywords": [],
+  "tribes": []
+ },
+ "Counterspell": {
+  "produces": [
+   "counterspell"
+  ],
+  "consumes": [],
+  "implicit": [
+   "cast.instant",
+   "spell.cast"
+  ],
+  "roles": [
+   "interaction"
+  ],
+  "types": [
+   "instant"
+  ],
+  "keywords": [],
+  "tribes": []
+ },
+ "Craterhoof Behemoth": {
+  "produces": [],
+  "consumes": [
+   "creature.enter"
+  ],
+  "implicit": [
+   "be.creature",
+   "creature.power.graveyard",
+   "creature.power4",
+   "haste",
+   "power.battlefield.only"
+  ],
+  "roles": [],
+  "types": [
+   "creature"
+  ],
+  "keywords": [
+   "haste"
+  ],
+  "tribes": [
+   "beast"
+  ]
+ },
+ "Cultivate": {
+  "produces": [
+   "land.enter",
+   "tutor.land"
+  ],
+  "consumes": [],
+  "implicit": [
+   "cast.sorcery",
+   "spell.cast"
+  ],
+  "roles": [
+   "ramp",
+   "tutor"
+  ],
+  "types": [
+   "sorcery"
+  ],
+  "keywords": [],
+  "tribes": []
+ },
+ "Cyclonic Rift": {
+  "produces": [
+   "wipe"
+  ],
+  "consumes": [
+   "spell.cast"
+  ],
+  "implicit": [
+   "cast.instant",
+   "spell.cast"
+  ],
+  "roles": [
+   "interaction"
+  ],
+  "types": [
+   "instant"
+  ],
+  "keywords": [
+   "overload"
+  ],
+  "tribes": []
+ },
+ "Deadly Rollick": {
+  "produces": [
+   "cheat.cast",
+   "removal"
+  ],
+  "consumes": [
+   "spell.cast"
+  ],
+  "implicit": [
+   "cast.instant",
+   "spell.cast"
+  ],
+  "roles": [
+   "interaction"
+  ],
+  "types": [
+   "instant"
+  ],
+  "keywords": [],
+  "tribes": []
+ },
+ "Demonic Tutor": {
+  "produces": [
+   "tutor"
+  ],
+  "consumes": [],
+  "implicit": [
+   "cast.sorcery",
+   "spell.cast"
+  ],
+  "roles": [
+   "tutor"
+  ],
+  "types": [
+   "sorcery"
+  ],
+  "keywords": [],
+  "tribes": []
+ },
+ "Dockside Extortionist": {
+  "produces": [
+   "mana",
+   "token.create",
+   "token.treasure"
+  ],
+  "consumes": [
+   "creature.enter"
+  ],
+  "implicit": [
+   "be.creature"
+  ],
+  "roles": [
+   "ramp"
+  ],
+  "types": [
+   "creature"
+  ],
+  "keywords": [
+   "treasure"
+  ],
+  "tribes": [
+   "goblin",
+   "pirate"
+  ]
+ },
+ "Doubling Season": {
+  "produces": [
+   "token.create"
+  ],
+  "consumes": [],
+  "implicit": [
+   "be.enchantment"
+  ],
+  "roles": [],
+  "types": [
+   "enchantment"
+  ],
+  "keywords": [],
+  "tribes": []
+ },
+ "Entomb": {
+  "produces": [
+   "graveyard.enter",
+   "tutor"
+  ],
+  "consumes": [],
+  "implicit": [
+   "cast.instant",
+   "spell.cast"
+  ],
+  "roles": [
+   "tutor"
+  ],
+  "types": [
+   "instant"
+  ],
+  "keywords": [],
+  "tribes": []
+ },
+ "Ephemerate": {
+  "produces": [
+   "cheat.cast",
+   "creature.enter",
+   "flicker",
+   "spell.cast"
+  ],
+  "consumes": [
+   "spell.cast"
+  ],
+  "implicit": [
+   "cast.instant",
+   "spell.cast"
+  ],
+  "roles": [
+   "protection"
+  ],
+  "types": [
+   "instant"
+  ],
+  "keywords": [
+   "rebound"
+  ],
+  "tribes": []
+ },
+ "Eternal Witness": {
+  "produces": [
+   "graveyard.leave"
+  ],
+  "consumes": [
+   "creature.enter",
+   "graveyard.card"
+  ],
+  "implicit": [
+   "be.creature"
+  ],
+  "roles": [],
+  "types": [
+   "creature"
+  ],
+  "keywords": [],
+  "tribes": [
+   "human",
+   "shaman"
+  ]
+ },
+ "Evolving Wilds": {
+  "produces": [
+   "land.enter",
+   "tutor.land"
+  ],
+  "consumes": [],
+  "implicit": [
+   "land.enter"
+  ],
+  "roles": [
+   "ramp",
+   "tutor"
+  ],
+  "types": [
+   "land"
+  ],
+  "keywords": [],
+  "tribes": []
+ },
+ "Fabled Passage": {
+  "produces": [
+   "land.enter",
+   "tutor.land"
+  ],
+  "consumes": [],
+  "implicit": [
+   "land.enter"
+  ],
+  "roles": [
+   "ramp",
+   "tutor"
+  ],
+  "types": [
+   "land"
+  ],
+  "keywords": [],
+  "tribes": []
+ },
+ "Feign Death": {
+  "produces": [
+   "counter.plus1",
+   "creature.enter",
+   "graveyard.creature"
+  ],
+  "consumes": [
+   "creature.die"
+  ],
+  "implicit": [
+   "cast.instant",
+   "spell.cast"
+  ],
+  "roles": [
+   "protection"
+  ],
+  "types": [
+   "instant"
+  ],
+  "keywords": [],
+  "tribes": []
+ },
+ "Flawless Maneuver": {
+  "produces": [
+   "cheat.cast"
+  ],
+  "consumes": [
+   "spell.cast"
+  ],
+  "implicit": [
+   "cast.instant",
+   "spell.cast"
+  ],
+  "roles": [
+   "protection"
+  ],
+  "types": [
+   "instant"
+  ],
+  "keywords": [],
+  "tribes": []
+ },
+ "Heroic Intervention": {
+  "produces": [],
+  "consumes": [],
+  "implicit": [
+   "cast.instant",
+   "spell.cast"
+  ],
+  "roles": [
+   "protection"
+  ],
+  "types": [
+   "instant"
+  ],
+  "keywords": [],
+  "tribes": []
+ },
+ "Kaya's Ghostform": {
+  "produces": [
+   "aura.attach",
+   "permanent.enter"
+  ],
+  "consumes": [
+   "graveyard.permanent",
+   "permanent.die"
+  ],
+  "implicit": [
+   "be.aura",
+   "be.enchantment"
+  ],
+  "roles": [
+   "protection"
+  ],
+  "types": [
+   "enchantment"
+  ],
+  "keywords": [
+   "enchant"
+  ],
+  "tribes": [
+   "aura"
+  ]
+ },
+ "Krark-Clan Ironworks": {
+  "produces": [
+   "graveyard.artifact",
+   "mana",
+   "sacrifice.artifact"
+  ],
+  "consumes": [],
+  "implicit": [
+   "be.artifact"
+  ],
+  "roles": [
+   "ramp"
+  ],
+  "types": [
+   "artifact"
+  ],
+  "keywords": [],
+  "tribes": []
+ },
+ "Lightning Greaves": {
+  "produces": [
+   "equipment.attach"
+  ],
+  "consumes": [],
+  "implicit": [
+   "be.artifact",
+   "be.equipment"
+  ],
+  "roles": [
+   "protection"
+  ],
+  "types": [
+   "artifact"
+  ],
+  "keywords": [
+   "equip"
+  ],
+  "tribes": [
+   "equipment"
+  ]
+ },
+ "Malakir Rebirth // Malakir Mire": {
+  "produces": [
+   "creature.enter",
+   "graveyard.creature",
+   "land.enter",
+   "life.lose"
+  ],
+  "consumes": [
+   "creature.die"
+  ],
+  "implicit": [
+   "cast.instant",
+   "land.enter",
+   "spell.cast"
+  ],
+  "roles": [
+   "protection"
+  ],
+  "types": [
+   "instant",
+   "land"
+  ],
+  "keywords": [],
+  "tribes": []
+ },
+ "Mirage Mirror": {
+  "produces": [
+   "clone"
+  ],
+  "consumes": [],
+  "implicit": [
+   "be.artifact"
+  ],
+  "roles": [],
+  "types": [
+   "artifact"
+  ],
+  "keywords": [],
+  "tribes": []
+ },
+ "Momentary Blink": {
+  "produces": [
+   "creature.enter",
+   "flicker",
+   "graveyard.leave",
+   "spell.cast"
+  ],
+  "consumes": [
+   "graveyard.card"
+  ],
+  "implicit": [
+   "cast.instant",
+   "spell.cast"
+  ],
+  "roles": [
+   "protection"
+  ],
+  "types": [
+   "instant"
+  ],
+  "keywords": [
+   "flashback"
+  ],
+  "tribes": []
+ },
+ "Mystic Remora": {
+  "produces": [
+   "draw"
+  ],
+  "consumes": [
+   "spell.cast"
+  ],
+  "implicit": [
+   "be.enchantment"
+  ],
+  "roles": [
+   "draw"
+  ],
+  "types": [
+   "enchantment"
+  ],
+  "keywords": [
+   "cumulative upkeep"
+  ],
+  "tribes": []
+ },
+ "Panharmonicon": {
+  "produces": [],
+  "consumes": [],
+  "implicit": [
+   "be.artifact"
+  ],
+  "roles": [],
+  "types": [
+   "artifact"
+  ],
+  "keywords": [],
+  "tribes": []
+ },
+ "Path to Exile": {
+  "produces": [
+   "creature.enter",
+   "removal"
+  ],
+  "consumes": [],
+  "implicit": [
+   "cast.instant",
+   "spell.cast"
+  ],
+  "roles": [
+   "interaction"
+  ],
+  "types": [
+   "instant"
+  ],
+  "keywords": [],
+  "tribes": []
+ },
+ "Reanimate": {
+  "produces": [
+   "creature.enter",
+   "graveyard.leave",
+   "life.lose"
+  ],
+  "consumes": [
+   "graveyard.creature"
+  ],
+  "implicit": [
+   "cast.sorcery",
+   "spell.cast"
+  ],
+  "roles": [],
+  "types": [
+   "sorcery"
+  ],
+  "keywords": [],
+  "tribes": []
+ },
+ "Restoration Angel": {
+  "produces": [
+   "creature.enter",
+   "flicker"
+  ],
+  "consumes": [
+   "creature.enter"
+  ],
+  "implicit": [
+   "be.creature",
+   "flying",
+   "timing.flash"
+  ],
+  "roles": [
+   "protection"
+  ],
+  "types": [
+   "creature"
+  ],
+  "keywords": [
+   "flash",
+   "flying"
+  ],
+  "tribes": [
+   "angel"
+  ]
+ },
+ "Rhystic Study": {
+  "produces": [
+   "draw"
+  ],
+  "consumes": [
+   "spell.cast"
+  ],
+  "implicit": [
+   "be.enchantment"
+  ],
+  "roles": [
+   "draw"
+  ],
+  "types": [
+   "enchantment"
+  ],
+  "keywords": [],
+  "tribes": []
+ },
+ "Sakura-Tribe Elder": {
+  "produces": [
+   "land.enter",
+   "tutor.land"
+  ],
+  "consumes": [],
+  "implicit": [
+   "be.creature"
+  ],
+  "roles": [
+   "ramp",
+   "tutor"
+  ],
+  "types": [
+   "creature"
+  ],
+  "keywords": [],
+  "tribes": [
+   "shaman",
+   "snake"
+  ]
+ },
+ "Selfless Spirit": {
+  "produces": [],
+  "consumes": [],
+  "implicit": [
+   "be.creature",
+   "flying"
+  ],
+  "roles": [
+   "protection"
+  ],
+  "types": [
+   "creature"
+  ],
+  "keywords": [
+   "flying"
+  ],
+  "tribes": [
+   "cleric",
+   "spirit"
+  ]
+ },
+ "Settle the Wreckage": {
+  "produces": [
+   "creature.enter",
+   "wipe"
+  ],
+  "consumes": [],
+  "implicit": [
+   "cast.instant",
+   "spell.cast"
+  ],
+  "roles": [
+   "interaction"
+  ],
+  "types": [
+   "instant"
+  ],
+  "keywords": [],
+  "tribes": []
+ },
+ "Skullclamp": {
+  "produces": [
+   "draw",
+   "equipment.attach"
+  ],
+  "consumes": [
+   "creature.die",
+   "graveyard.creature"
+  ],
+  "implicit": [
+   "be.artifact",
+   "be.equipment",
+   "power.battlefield.only"
+  ],
+  "roles": [
+   "draw"
+  ],
+  "types": [
+   "artifact"
+  ],
+  "keywords": [
+   "equip"
+  ],
+  "tribes": [
+   "equipment"
+  ]
+ },
+ "Smothering Tithe": {
+  "produces": [
+   "mana",
+   "token.create",
+   "token.treasure"
+  ],
+  "consumes": [],
+  "implicit": [
+   "be.enchantment"
+  ],
+  "roles": [
+   "ramp"
+  ],
+  "types": [
+   "enchantment"
+  ],
+  "keywords": [
+   "treasure"
+  ],
+  "tribes": []
+ },
+ "Sol Ring": {
+  "produces": [
+   "mana",
+   "mana.fast"
+  ],
+  "consumes": [],
+  "implicit": [
+   "be.artifact"
+  ],
+  "roles": [
+   "ramp"
+  ],
+  "types": [
+   "artifact"
+  ],
+  "keywords": [],
+  "tribes": []
+ },
+ "Spore Frog": {
+  "produces": [],
+  "consumes": [],
+  "implicit": [
+   "be.creature"
+  ],
+  "roles": [],
+  "types": [
+   "creature"
+  ],
+  "keywords": [],
+  "tribes": [
+   "frog"
+  ]
+ },
+ "Swords to Plowshares": {
+  "produces": [
+   "removal"
+  ],
+  "consumes": [],
+  "implicit": [
+   "cast.instant",
+   "spell.cast"
+  ],
+  "roles": [
+   "interaction"
+  ],
+  "types": [
+   "instant"
+  ],
+  "keywords": [],
+  "tribes": []
+ },
+ "Teferi's Protection": {
+  "produces": [],
+  "consumes": [],
+  "implicit": [
+   "cast.instant",
+   "spell.cast"
+  ],
+  "roles": [
+   "protection"
+  ],
+  "types": [
+   "instant"
+  ],
+  "keywords": [],
+  "tribes": []
+ },
+ "The Guardian of Forever": {
+  "produces": [
+   "creature.enter",
+   "graveyard.creature",
+   "sacrifice.creature"
+  ],
+  "consumes": [],
+  "implicit": [
+   "be.artifact",
+   "be.creature",
+   "defender"
+  ],
+  "roles": [
+   "protection"
+  ],
+  "types": [
+   "artifact",
+   "creature"
+  ],
+  "keywords": [
+   "defender"
+  ],
+  "tribes": [
+   "construct"
+  ]
+ },
+ "Viscera Seer": {
+  "produces": [
+   "graveyard.creature",
+   "sacrifice.creature",
+   "selection"
+  ],
+  "consumes": [],
+  "implicit": [
+   "be.creature"
+  ],
+  "roles": [],
+  "types": [
+   "creature"
+  ],
+  "keywords": [
+   "scry"
+  ],
+  "tribes": [
+   "vampire",
+   "wizard"
+  ]
+ },
+ "Wrath of God": {
+  "produces": [
+   "graveyard.creature",
+   "wipe"
+  ],
+  "consumes": [],
+  "implicit": [
+   "cast.sorcery",
+   "spell.cast"
+  ],
+  "roles": [
+   "interaction"
+  ],
+  "types": [
+   "sorcery"
+  ],
+  "keywords": [],
+  "tribes": []
+ },
+ "Zulaport Cutthroat": {
+  "produces": [
+   "life.gain",
+   "life.lose"
+  ],
+  "consumes": [
+   "creature.die",
+   "graveyard.creature"
+  ],
+  "implicit": [
+   "be.creature"
+  ],
+  "roles": [],
+  "types": [
+   "creature"
+  ],
+  "keywords": [],
+  "tribes": [
+   "ally",
+   "human",
+   "rogue"
+  ]
+ }
+}
